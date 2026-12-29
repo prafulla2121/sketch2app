@@ -241,7 +241,7 @@ export default function CodeViewer({
 
     // Generate app title for filename
     const appTitle = generateAppTitle(files);
-    const filename = `${appTitle.replace(/[^a-zA-Z0-9]/g, "-")}-llamacoder.zip`;
+    const filename = `${appTitle.replace(/[^a-zA-Z0-9]/g, "-")}-sketch2app.zip`;
 
     // Create a download link and trigger the download
     const url = URL.createObjectURL(content);
@@ -273,15 +273,18 @@ export default function CodeViewer({
 
   return (
     <>
-      <div className="flex h-16 shrink-0 items-center justify-between border-b border-gray-300 px-4">
-        <div className="inline-flex items-center gap-4">
+      <div className="flex min-h-16 shrink-0 flex-wrap items-center justify-between gap-2 border-b border-line/30 px-3 py-2">
+        <div className="inline-flex min-w-0 items-center gap-3">
           <button
-            className="hidden text-gray-400 hover:text-gray-700 md:block"
+            className="hidden size-8 items-center justify-center rounded-sm text-ink-soft hover:bg-paper hover:text-ink md:inline-flex"
             onClick={onClose}
+            aria-label="Close the app panel"
           >
             <CloseIcon className="size-5" />
           </button>
-          <span className="hidden md:block">{appTitle}</span>
+          <span className="hidden truncate font-display text-xl font-semibold text-ink md:block">
+            {appTitle}
+          </span>
           {!disabledControls && (
             <Select
               value={selectValue}
@@ -293,7 +296,10 @@ export default function CodeViewer({
               }}
               disabled={disabledControls}
             >
-              <SelectTrigger className="h-[38px] w-16 text-sm font-semibold !outline-none !ring-0 !ring-transparent">
+              <SelectTrigger
+                aria-label="Choose a version"
+                className="h-8 w-[4.5rem] rounded-sm border-line/60 font-display text-base font-semibold text-ink"
+              >
                 <SelectValue>{`v${currentVersion + 1}`}</SelectValue>
               </SelectTrigger>
               <SelectContent>
@@ -306,7 +312,7 @@ export default function CodeViewer({
                           (allAssistantMessages.length - 1 - i) +
                           1}
                       </span>
-                      <span className="text-xs text-gray-500">
+                      <span className="text-xs text-ink-soft">
                         {timeAgo(msg.createdAt)}
                       </span>
                     </span>
@@ -326,41 +332,44 @@ export default function CodeViewer({
                     1,
                 )
               }
-              className="inline-flex h-[38px] items-center justify-center rounded bg-blue-500 px-2 text-xs font-medium text-white hover:bg-blue-600"
+              className="bp-btn h-8"
             >
               Restore
             </button>
           )}
         </div>
-        <div className="rounded-lg border-2 border-gray-300 p-1">
+        <div className="flex rounded-sm border border-line/60 p-0.5">
           <button
             onClick={() => onTabChange("code")}
             data-active={activeTab === "code" ? true : undefined}
+            aria-pressed={activeTab === "code"}
             disabled={disabledControls}
-            className="inline-flex h-7 w-16 items-center justify-center rounded text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50 data-[active]:bg-blue-500 data-[active]:text-white"
+            className="inline-flex h-7 items-center justify-center rounded-[2px] px-2.5 text-sm font-medium text-ink-soft transition-colors enabled:hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 data-[active]:bg-ink data-[active]:!text-paper sm:px-3"
           >
             Code
           </button>
           <button
             onClick={() => onTabChange("preview")}
             data-active={activeTab === "preview" ? true : undefined}
+            aria-pressed={activeTab === "preview"}
             disabled={disabledControls}
-            className="inline-flex h-7 w-16 items-center justify-center rounded text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50 data-[active]:bg-blue-500 data-[active]:text-white"
+            className="inline-flex h-7 items-center justify-center rounded-[2px] px-2.5 text-sm font-medium text-ink-soft transition-colors enabled:hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 data-[active]:bg-ink data-[active]:!text-paper sm:px-3"
           >
             Preview
           </button>
           <button
             onClick={() => onTabChange("history")}
             data-active={activeTab === "history" ? true : undefined}
+            aria-pressed={activeTab === "history"}
             disabled={disabledControls}
-            className="inline-flex h-7 w-16 items-center justify-center rounded text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50 data-[active]:bg-blue-500 data-[active]:text-white"
+            className="inline-flex h-7 items-center justify-center rounded-[2px] px-2.5 text-sm font-medium text-ink-soft transition-colors enabled:hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 data-[active]:bg-ink data-[active]:!text-paper sm:px-3"
           >
             History
           </button>
         </div>
       </div>
 
-      <div className="relative flex grow flex-col overflow-y-auto bg-white">
+      <div className="relative flex grow flex-col overflow-y-auto bg-sheet">
         <div
           className={
             activeTab === "code" ? "flex grow flex-col overflow-hidden" : "hidden"
@@ -425,9 +434,11 @@ export default function CodeViewer({
           // in the hidden runner are harmless.
           <div
             className={
+              // White behind the iframe: the generated app is the user's,
+              // so it is never themed by the blueprint palette.
               activeTab === "preview"
-                ? "flex h-full items-center justify-center"
-                : "pointer-events-none absolute inset-0 flex h-full items-center justify-center opacity-0"
+                ? "flex h-full items-center justify-center bg-white"
+                : "pointer-events-none absolute inset-0 flex h-full items-center justify-center bg-white opacity-0"
             }
             aria-hidden={activeTab !== "preview"}
           >
@@ -445,7 +456,7 @@ export default function CodeViewer({
         )}
       </div>
 
-      <div className="flex items-center justify-between border-t border-gray-300 px-4 py-4">
+      <div className="flex items-center justify-between gap-2 border-t border-line/30 px-3 py-2.5">
         <div className="inline-flex items-center gap-2.5 text-sm">
           <Share
             message={
@@ -457,7 +468,7 @@ export default function CodeViewer({
             }
           />
           <button
-            className="inline-flex items-center gap-1 rounded border border-gray-300 px-1.5 py-0.5 text-sm text-gray-600 transition enabled:hover:bg-white disabled:opacity-50"
+            className="bp-btn-ghost"
             onClick={() => setRefresh((r) => r + 1)}
             disabled={disabledControls}
           >
@@ -465,7 +476,7 @@ export default function CodeViewer({
             Refresh
           </button>
           <button
-            className="hidden items-center gap-1 rounded border border-gray-300 px-1.5 py-0.5 text-sm text-gray-600 transition hover:bg-white disabled:opacity-50 md:inline-flex"
+            className="bp-btn-ghost max-md:hidden"
             onClick={handleDownloadFiles}
             disabled={disabledControls}
             title="Download files"
@@ -474,7 +485,7 @@ export default function CodeViewer({
             Download
           </button>
         </div>
-        <div className="text-xs text-gray-500 md:hidden">{chat.model}</div>
+        <div className="truncate text-xs text-ink-soft md:hidden">{chat.model}</div>
       </div>
     </>
   );

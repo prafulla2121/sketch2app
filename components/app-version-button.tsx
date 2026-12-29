@@ -1,6 +1,7 @@
-import ArrowLeftIcon from "@/components/icons/arrow-left";
 import { toTitleCase } from "@/lib/utils";
+import { ChevronRightIcon } from "lucide-react";
 
+// One revision of the drawing: shown in the chat log, opens that version.
 export function AppVersionButton({
   version,
   filename,
@@ -24,49 +25,38 @@ export function AppVersionButton({
     <div className="my-4">
       <button
         disabled={disabled}
-        className={`inline-flex w-full items-center gap-2 rounded-lg border-4 border-gray-300 p-1.5 ${
-          generating
-            ? "animate-pulse"
-            : isActive !== undefined
-              ? isActive
-                ? "bg-white"
-                : "bg-gray-300 hover:border-gray-400 hover:bg-gray-400"
-              : ""
+        aria-pressed={isActive}
+        className={`group inline-flex w-full items-center gap-3 rounded-sm border bg-sheet p-2 text-left text-ink transition-colors disabled:cursor-default ${
+          generating ? "animate-pulse" : ""
+        } ${
+          isActive
+            ? "border-line shadow-[inset_3px_0_0_rgb(var(--pencil))]"
+            : "border-line/40 enabled:hover:border-line"
         }`}
         onClick={onClick}
       >
-        <div
-          className={`flex size-8 items-center justify-center rounded font-bold ${
-            isActive !== undefined
-              ? isActive
-                ? "bg-gray-300"
-                : "bg-gray-200"
-              : "bg-gray-300"
-          }`}
-        >
-          V{version}
+        <div className="flex h-9 min-w-10 shrink-0 items-center justify-center rounded-sm border border-line/60 px-1.5 font-display text-lg font-bold">
+          v{version}
         </div>
-        <div className="flex flex-col gap-0.5 text-left leading-none">
+        <div className="flex min-w-0 flex-col gap-1 leading-none">
           {generating ? (
-            <div className="text-sm font-medium leading-none">
-              Generating...
-            </div>
+            <div className="text-sm font-medium">Drafting...</div>
           ) : fileCount ? (
             <>
-              <div className="text-sm font-medium leading-none">
+              <div className="truncate text-sm font-semibold">
                 Version {version}
                 {appTitle ? ` - ${appTitle}` : ""}
               </div>
-              <div className="text-xs leading-none text-gray-500">
+              <div className="text-xs text-ink-soft">
                 {fileCount} file{fileCount !== 1 ? "s" : ""} edited
               </div>
             </>
           ) : filename ? (
             <>
-              <div className="text-sm font-medium leading-none">
+              <div className="truncate text-sm font-semibold">
                 {toTitleCase(filename.name)} {version !== 1 && `v${version}`}
               </div>
-              <div className="text-xs leading-none text-gray-500">
+              <div className="text-xs text-ink-soft">
                 {filename.name}
                 {version !== 1 && `-v${version}`}
                 {"."}
@@ -76,26 +66,13 @@ export function AppVersionButton({
           ) : null}
         </div>
         {!generating && (
-          <div className="ml-auto">
+          <span className="ml-auto shrink-0 text-xs text-ink-soft">
             {isActive ? (
-              <ArrowLeftIcon />
+              "Open"
             ) : (
-              <svg
-                width="12"
-                height="12"
-                viewBox="0 0 12 12"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M11 0.5L11 11M5.16667 2.25L8.66667 5.75M8.66667 5.75L5.16667 9.25M8.66667 5.75L0.5 5.75"
-                  stroke="black"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              <ChevronRightIcon className="size-4" aria-hidden />
             )}
-          </div>
+          </span>
         )}
       </button>
     </div>

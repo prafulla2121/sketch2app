@@ -1,6 +1,6 @@
 "use client";
 
-import ArrowRightIcon from "@/components/icons/arrow-right";
+import { ArrowUpIcon } from "lucide-react";
 import Spinner from "@/components/spinner";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
@@ -93,7 +93,7 @@ export default function ChatBox({
         }}
       >
         <fieldset className="w-full" disabled={disabled}>
-          <div className="relative flex flex-col rounded-lg border border-gray-300 bg-white">
+          <div className="relative flex flex-col rounded-sm border-2 border-line/60 bg-sheet has-[textarea:focus-visible]:border-line has-[textarea:focus-visible]:outline has-[textarea:focus-visible]:outline-2 has-[textarea:focus-visible]:outline-offset-2 has-[textarea:focus-visible]:outline-ring">
             <div className="relative max-h-48 w-full overflow-hidden">
               <div className="w-full p-2.5">
                 <p className="invisible max-h-48 min-h-[48px] w-full overflow-hidden whitespace-pre-wrap">
@@ -102,13 +102,14 @@ export default function ChatBox({
               </div>
               <textarea
                 ref={textareaRef}
-                placeholder="Ask a follow up..."
+                placeholder="Ask for a change..."
+                aria-label="Ask for a change"
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
                 required
                 maxLength={MAX_PROMPT_CHARS}
                 name="prompt"
-                className="peer absolute bottom-1 left-0 right-1 top-1 resize-none overflow-y-auto bg-transparent px-2.5 py-1.5 placeholder-gray-500 focus:outline-none disabled:opacity-50"
+                className="peer absolute bottom-1 left-0 right-1 top-1 resize-none overflow-y-auto bg-transparent px-2.5 py-1.5 text-ink placeholder:text-ink-soft focus:outline-none disabled:opacity-50"
                 onKeyDown={(event) => {
                   if (event.key === "Enter" && !event.shiftKey) {
                     event.preventDefault();
@@ -122,18 +123,19 @@ export default function ChatBox({
 
             <div className="flex w-full justify-between p-1.5 pl-2.5 has-[:disabled]:opacity-50">
               <div
-                className="max-w-[200px] items-center truncate font-mono text-xs text-gray-500"
+                className="max-w-[200px] self-center truncate text-xs text-ink-soft"
                 title={chat.model}
               >
                 {modelLabel}
               </div>
 
               <button
-                className="relative inline-flex size-6 items-center justify-center rounded bg-blue-500 font-medium text-white shadow-lg outline-blue-300 hover:bg-blue-500/75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="bp-btn size-8 p-0"
                 type="submit"
+                aria-label="Send"
               >
                 <Spinner loading={disabled}>
-                  <ArrowRightIcon />
+                  <ArrowUpIcon className="size-4" aria-hidden />
                 </Spinner>
               </button>
             </div>

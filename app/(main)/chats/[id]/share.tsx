@@ -12,8 +12,8 @@ export function Share({ message }: { message?: Message }) {
     const shareUrl = new URL(`/share/v2/${message.id}`, baseUrl);
 
     toast({
-      title: "App Published!",
-      description: `App URL copied to clipboard: ${shareUrl.href}`,
+      title: "Share link copied",
+      description: `Anyone with this link can open the app: ${shareUrl.href}`,
       variant: "default",
     });
 
@@ -25,7 +25,7 @@ export function Share({ message }: { message?: Message }) {
       <button
         type="submit"
         disabled={!message}
-        className="inline-flex items-center gap-1 rounded border border-gray-300 px-1.5 py-0.5 text-sm text-gray-600 enabled:hover:bg-white disabled:opacity-50"
+        className="bp-btn-ghost"
       >
         <ShareIcon className="size-3" />
         Share

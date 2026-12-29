@@ -5,7 +5,8 @@ import {
   restoreMessageVersion,
   saveAssistantMessage,
 } from "@/app/(main)/actions";
-import LogoSmall from "@/components/icons/logo-small";
+import { LogoMark } from "@/components/header";
+import ThemeToggle from "@/components/theme-toggle";
 import {
   parseReplySegments,
   extractFirstCodeBlock,
@@ -45,11 +46,19 @@ import type { Chat, Message } from "./page";
 import { Context } from "../../providers";
 
 const HeaderChat = memo(({ title }: { title: string }) => (
-  <div className="flex items-center gap-4 px-4 py-4">
-    <a href="/" target="_blank">
-      <LogoSmall />
+  <div className="flex items-center gap-3 border-b border-line/25 px-4 py-3">
+    <a
+      href="/"
+      target="_blank"
+      aria-label="Sketch2App home (opens in a new tab)"
+      className="shrink-0 rounded-sm text-ink"
+    >
+      <LogoMark className="size-7" />
     </a>
-    <p className="italic text-gray-500">{title}</p>
+    <h1 className="min-w-0 grow truncate font-display text-xl font-semibold text-ink">
+      {title}
+    </h1>
+    <ThemeToggle />
   </div>
 ));
 

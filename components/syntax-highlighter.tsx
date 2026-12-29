@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Editor from "@monaco-editor/react";
+import { FileIcon, FolderIcon } from "lucide-react";
+import { useTheme } from "next-themes";
 import { getMonacoLanguage } from "@/lib/utils";
 
 export default function SyntaxHighlighter({
@@ -17,6 +19,7 @@ export default function SyntaxHighlighter({
 }) {
   const [activeFile, setActiveFile] = useState(0);
   const editorRef = useRef<any>(null);
+  const { resolvedTheme } = useTheme();
 
   // Keep the active file synced when an external activePath is provided
   useEffect(() => {
@@ -48,7 +51,7 @@ export default function SyntaxHighlighter({
   }, [file?.content, activeFile, isStreaming]);
 
   if (files.length === 0) {
-    return <div className="p-4 text-gray-500">No files to display</div>;
+    return <div className="p-4 text-ink-soft">No files to display</div>;
   }
 
   // Group files by directory structure
@@ -59,8 +62,8 @@ export default function SyntaxHighlighter({
       {files.length > 1 && (
         <>
           {/* Mobile: File tree above code editor */}
-          <div className="block border-b border-gray-200 bg-gray-50 md:hidden">
-            <div className="border-b border-gray-200 p-2 text-sm font-medium text-gray-700">
+          <div className="block border-b border-line/30 bg-paper md:hidden">
+            <div className="border-b border-line/30 p-2 text-sm font-medium text-ink">
               Files ({files.length})
             </div>
             <div className="max-h-32 overflow-y-auto">
@@ -78,9 +81,9 @@ export default function SyntaxHighlighter({
 
           {/* Desktop: File tree as sidebar */}
           <div
-            className={`hidden w-fit max-w-48 border-r border-gray-200 bg-gray-50 md:block md:w-64 ${isStreaming ? "pointer-events-none opacity-60" : ""}`}
+            className={`hidden w-fit max-w-48 border-r border-line/30 bg-paper md:block md:w-64 ${isStreaming ? "pointer-events-none opacity-60" : ""}`}
           >
-            <div className="border-b border-gray-200 p-2 text-sm font-medium text-gray-700">
+            <div className="border-b border-line/30 p-2 text-sm font-medium text-ink">
               Files ({files.length})
             </div>
             <div className="overflow-y-auto">
@@ -98,7 +101,7 @@ export default function SyntaxHighlighter({
         </>
       )}
       <div className="flex flex-1 flex-col">
-        <div className="border-b border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
+        <div className="border-b border-line/30 bg-paper px-3 py-2 font-mono text-xs text-ink-soft">
           {file?.path}
         </div>
         <div className="flex-1">
@@ -106,7 +109,7 @@ export default function SyntaxHighlighter({
             <Editor
               value={file?.content || ""}
               language={monacoLanguage}
-              theme="github-light-default"
+              theme={resolvedTheme === "dark" ? "vs-dark" : "light"}
               options={{
                 readOnly: true,
                 minimap: { enabled: false },
@@ -182,14 +185,14 @@ export default function SyntaxHighlighter({
                 />
                 <div className="absolute bottom-4 left-0 right-0 z-20 pb-4 pt-8">
                   <div className="flex items-center justify-center">
-                    <div className="flex items-center gap-2 rounded-full bg-blue-50 px-4 py-2 text-sm font-medium text-blue-700 shadow-sm">
+                    <div className="flex items-center gap-2 rounded-sm border border-line/60 bg-sheet px-4 py-2 text-sm font-medium text-ink shadow-sm">
                       <div className="flex space-x-1">
-                        <div className="h-2 w-2 animate-bounce rounded-full bg-blue-500 [animation-delay:-0.3s]"></div>
-                        <div className="h-2 w-2 animate-bounce rounded-full bg-blue-500 [animation-delay:-0.15s]"></div>
-                        <div className="h-2 w-2 animate-bounce rounded-full bg-blue-500"></div>
+                        <div className="h-2 w-2 animate-bounce rounded-full bg-line [animation-delay:-0.3s]"></div>
+                        <div className="h-2 w-2 animate-bounce rounded-full bg-line [animation-delay:-0.15s]"></div>
+                        <div className="h-2 w-2 animate-bounce rounded-full bg-line"></div>
                       </div>
                       <span>
-                        AI is writing your{" "}
+                        Writing{" "}
                         {activePath ? activePath.split("/").pop() : "code"}...
                       </span>
                     </div>
@@ -246,19 +249,32 @@ function FileTree({
           return (
             <div
               key={name}
-              className={`cursor-pointer px-2 py-1 text-sm hover:bg-gray-200 ${
-                isActive ? "bg-blue-100 text-blue-700" : "text-gray-700"
+              role="button"
+              tabIndex={0}
+              aria-current={isActive || undefined}
+              className={`flex cursor-pointer items-center gap-1.5 px-2 py-1 text-sm ${
+                isActive
+                  ? "bg-ink text-paper"
+                  : "text-ink hover:bg-line/10"
               }`}
               onClick={() => onFileSelect(fullPath)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onFileSelect(fullPath);
+                }
+              }}
             >
-              📄 {name}
+              <FileIcon className="size-3.5 shrink-0" aria-hidden />
+              <span className="truncate">{name}</span>
             </div>
           );
         } else {
           return (
             <div key={name}>
-              <div className="px-2 py-1 text-sm font-medium text-gray-600">
-                📁 {name}
+              <div className="flex items-center gap-1.5 px-2 py-1 text-sm font-medium text-ink-soft">
+                <FolderIcon className="size-3.5 shrink-0" aria-hidden />
+                {name}
               </div>
               <div className="ml-4">
                 <FileTree
