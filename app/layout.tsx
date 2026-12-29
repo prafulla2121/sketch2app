@@ -1,27 +1,23 @@
 import type { Metadata } from "next";
-import PlausibleProvider from "next-plausible";
-import { aeonik, aeonikMono } from "./fonts";
+import { barlow, barlowCondensed, caveat } from "./fonts";
 import "./globals.css";
 
-let title = "Llama Coder – AI Code Generator";
-let description = "Generate your next app with Llama 3.1 405B";
-let url = "https://llamacoder.io/";
-let ogimage = "https://llamacoder.io/og-image.png";
-let sitename = "llamacoder.io";
+const title = "Sketch2App — sketch to working React app";
+const description =
+  "Upload a hand-drawn sketch or describe an idea, and get a working React app running live in your browser.";
+const url = "https://sketch2app-prafulla.vercel.app";
+const ogimage = "/api/og?prompt=Sketch%20it.%20Ship%20it.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(url),
   title,
   description,
-  icons: {
-    icon: "/favicon.ico",
-  },
   openGraph: {
     images: [ogimage],
     title,
     description,
-    url: url,
-    siteName: sitename,
+    url,
+    siteName: "Sketch2App",
     locale: "en_US",
     type: "website",
   },
@@ -41,12 +37,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${aeonik.variable} ${aeonikMono.variable} h-full antialiased`}
+      suppressHydrationWarning
+      className={`${barlow.variable} ${barlowCondensed.variable} ${caveat.variable} h-full antialiased`}
     >
-      <head>
-        <PlausibleProvider domain="llamacoder.io" />
-      </head>
-
       {children}
     </html>
   );

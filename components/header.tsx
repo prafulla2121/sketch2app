@@ -1,56 +1,58 @@
 import GithubIcon from "@/components/icons/github-icon";
-import Image from "next/image";
+import ThemeToggle from "@/components/theme-toggle";
 import Link from "next/link";
 
-function Header() {
+// Crop-marked sheet with a pencil squiggle (the sketch) beside a crisp box (the app).
+export function LogoMark({ className = "size-7" }: { className?: string }) {
   return (
-    <header className="relative mx-auto flex w-full shrink-0 items-center justify-center py-6">
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      strokeWidth={1.6}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden
+    >
+      <path
+        d="M2 7V2h5M17 2h5v5M22 17v5h-5M7 22H2v-5"
+        stroke="currentColor"
+      />
+      <path
+        d="M5.5 16c.6-2.6 1-6.4 2.4-6.6 1.5-.2.4 4.4 2 4.6 1 .1 1.1-1.4 1.6-2.4"
+        className="stroke-pencil"
+      />
+      <rect x="13.5" y="7.5" width="5" height="9" rx="0.5" stroke="currentColor" />
+    </svg>
+  );
+}
+
+export default function Header() {
+  return (
+    <header className="mx-auto flex w-full max-w-6xl shrink-0 items-center justify-between gap-3 px-4 py-4 sm:px-6">
       <Link
         href="/"
-        className="flex flex-row items-center gap-3"
-        aria-label="LlamaCoder home"
+        className="flex items-center gap-2 rounded-sm text-ink"
+        aria-label="Sketch2App home"
       >
-        <Image
-          src="/fullLogo.png"
-          alt=""
-          width={404}
-          height={72}
-          sizes="157px"
-          className="mx-auto h-7 w-auto object-contain"
-        />
-        <svg
-          width="1"
-          height="20"
-          viewBox="0 0 1 20"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path d="M0.25 0V19.5" stroke="#C2C2C2" strokeWidth="0.5" />
-        </svg>
-
-        <Image
-          src="/together.svg"
-          alt=""
-          width={79}
-          height={24}
-          className="mx-auto h-[30px] w-auto object-contain"
-        />
+        <LogoMark />
+        <span className="font-display text-2xl font-bold tracking-tight">
+          Sketch2App
+        </span>
       </Link>
 
-      <div className="absolute right-3">
+      <div className="flex items-center gap-2">
         <a
-          href="https://github.com/nutlope/llamacoder"
+          href="https://github.com/prafulla2121/sketch2app"
           target="_blank"
-          className="ml-auto hidden items-center gap-3 rounded-xl border border-gray-300 bg-white px-2 py-2 text-sm font-medium text-gray-700 sm:flex"
+          rel="noreferrer"
+          className="inline-flex h-9 items-center gap-2 rounded-sm border border-line/50 px-2.5 text-sm font-medium text-ink transition-colors hover:border-line hover:bg-sheet"
         >
-          <GithubIcon className="h-[18px] w-[18px]" />
-          <div className="flex items-center gap-1.5">
-            <span className="font-semibold text-gray-900">7k stars</span>
-          </div>
+          <GithubIcon className="size-4" aria-hidden />
+          <span className="max-sm:sr-only">Source</span>
         </a>
+        <ThemeToggle />
       </div>
     </header>
   );
 }
-
-export default Header;

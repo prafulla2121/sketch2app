@@ -22,7 +22,7 @@ export async function generateMetadata({
 
   return {
     title,
-    description: `An app generated on LlamaCoder.io: ${title}`,
+    description: `An app made with Sketch2App: ${title}`,
     openGraph: {
       images: [`/api/og?${searchParams}`],
     },
@@ -63,15 +63,12 @@ export default async function SharePage({
       {/* Floating desktop banner */}
       <div className="fixed bottom-4 right-4 z-50 hidden md:block">
         <a
-          className="inline-flex shrink-0 items-center rounded-full border-[0.5px] border-[#BABABA] bg-white px-3.5 py-1.5 text-xs text-black shadow-lg transition-shadow hover:shadow-sm"
-          href={`https://llamacoder.together.ai/?ref=${messageId}`}
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-sm border border-[#2563AF] bg-white px-3 py-1.5 text-xs text-[#103460] shadow-[3px_3px_0_rgba(37,99,175,0.2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563AF]"
+          href={`/?ref=${messageId}`}
           target="_blank"
           rel="noopener noreferrer"
         >
-          <span className="text-center">
-            Powered by <span className="font-semibold">Together.ai</span> and{" "}
-            <span className="font-semibold">llamacoder</span>
-          </span>
+          Made with <span className="font-semibold">Sketch2App</span>
         </a>
       </div>
     </div>

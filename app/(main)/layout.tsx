@@ -1,5 +1,6 @@
 import Providers from "@/app/(main)/providers";
 import { Toaster } from "@/components/ui/toaster";
+import { ThemeProvider } from "next-themes";
 
 export default function Layout({
   children,
@@ -8,10 +9,12 @@ export default function Layout({
 }>) {
   return (
     <Providers>
-      <body className="flex min-h-full flex-col bg-gray-100 text-gray-900 antialiased">
-        {children}
+      <body className="bp-grid flex min-h-full flex-col text-ink antialiased">
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+          {children}
 
-        <Toaster />
+          <Toaster />
+        </ThemeProvider>
       </body>
     </Providers>
   );

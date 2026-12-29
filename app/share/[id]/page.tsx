@@ -25,13 +25,13 @@ export async function generateMetadata({
   searchParams.set("prompt", prompt);
 
   return {
-    title: "An app generated on LlamaCoder.io",
+    title: "An app made with Sketch2App",
     description: `Prompt: ${generatedApp?.prompt}`,
     openGraph: {
       images: [`/api/og?${searchParams}`],
     },
     twitter: {
-      title: "An app generated on LlamaCoder.io",
+      title: "An app made with Sketch2App",
       card: "summary_large_image",
       images: [`/api/og?${searchParams}`],
     },

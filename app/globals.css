@@ -2,62 +2,186 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+  Blueprint drafting table.
+  Light = drafting paper with blueprint-blue ink.
+  Dark  = cyanotype: deep Prussian-blue paper, white/cyan ink.
+  Colours are RGB triplets so Tailwind can add alpha (bg-ink/10).
+*/
 @layer base {
   * {
     @apply min-w-0;
   }
   :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 3.9%;
-    --primary: 0 0% 9%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 96.1%;
-    --secondary-foreground: 0 0% 9%;
-    --muted: 0 0% 96.1%;
-    --muted-foreground: 0 0% 45.1%;
-    --accent: 0 0% 96.1%;
-    --accent-foreground: 0 0% 9%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
-    --ring: 0 0% 3.9%;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
-    --radius: 0.5rem;
+    --paper: 244 248 252; /* #F4F8FC */
+    --sheet: 255 255 255;
+    --ink: 16 52 96; /* #103460 */
+    --ink-soft: 64 96 136; /* #406088 */
+    --line: 37 99 175; /* #2563AF */
+    --grid: 37 99 175;
+    --pencil: 200 52 28; /* red pencil #C8341C */
+    --pencil-ink: 255 255 255;
+    --add: 21 112 62;
+    --del: 178 34 34;
+
+    /* shadcn names, mapped onto the blueprint tokens */
+    --background: var(--paper);
+    --foreground: var(--ink);
+    --card: var(--sheet);
+    --card-foreground: var(--ink);
+    --popover: var(--sheet);
+    --popover-foreground: var(--ink);
+    --primary: var(--ink);
+    --primary-foreground: var(--paper);
+    --secondary: 228 238 248;
+    --secondary-foreground: var(--ink);
+    --muted: 228 238 248;
+    --muted-foreground: var(--ink-soft);
+    --accent: 222 234 247;
+    --accent-foreground: var(--ink);
+    --destructive: 178 34 34;
+    --destructive-foreground: 255 255 255;
+    --border: 176 200 228;
+    --input: var(--line);
+    --ring: var(--line);
+    --radius: 0.25rem;
+    color-scheme: light;
   }
   .dark {
-    --background: 0 0% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 0 0% 9%;
-    --secondary: 0 0% 14.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.9%;
-    --accent: 0 0% 14.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 0 0% 83.1%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
+    --paper: 14 54 102; /* #0E3666 */
+    --sheet: 18 66 120; /* #124278 */
+    --ink: 236 245 255;
+    --ink-soft: 166 200 236;
+    --line: 168 214 255;
+    --grid: 168 214 255;
+    --pencil: 255 140 80; /* safety orange #FF8C50 */
+    --pencil-ink: 10 33 64;
+    --add: 134 239 172;
+    --del: 255 170 160;
+
+    --secondary: 24 78 138;
+    --muted: 24 78 138;
+    --accent: 30 90 156;
+    --destructive: 255 120 110;
+    --destructive-foreground: 10 33 64;
+    --border: 64 116 176;
+    color-scheme: dark;
+  }
+
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background font-sans text-foreground;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--ring));
+    outline-offset: 2px;
+  }
+
+  .prose {
+    --tw-prose-body: rgb(var(--ink));
+    --tw-prose-headings: rgb(var(--ink));
+    --tw-prose-bold: rgb(var(--ink));
+    --tw-prose-links: rgb(var(--ink));
+    --tw-prose-bullets: rgb(var(--ink-soft));
+    --tw-prose-counters: rgb(var(--ink-soft));
+    --tw-prose-code: rgb(var(--ink));
+    --tw-prose-quotes: rgb(var(--ink-soft));
+    --tw-prose-hr: rgb(var(--border));
+    --tw-prose-pre-bg: rgb(var(--sheet));
+    --tw-prose-pre-code: rgb(var(--ink));
+  }
+}
+
+@layer components {
+  /* Blueprint grid paper: 24px minor squares, 120px major squares. */
+  .bp-grid {
+    background-color: rgb(var(--paper));
+    background-image:
+      linear-gradient(rgb(var(--grid) / 0.14) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--grid) / 0.14) 1px, transparent 1px),
+      linear-gradient(rgb(var(--grid) / 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--grid) / 0.06) 1px, transparent 1px);
+    background-size:
+      120px 120px,
+      120px 120px,
+      24px 24px,
+      24px 24px;
+    background-position: -1px -1px;
+  }
+
+  /* Crop marks on the four corners of a drawing sheet. */
+  .bp-crop {
+    position: relative;
+  }
+  .bp-crop::before,
+  .bp-crop::after {
+    content: "";
+    position: absolute;
+    inset: -7px;
+    pointer-events: none;
+    background:
+      linear-gradient(rgb(var(--line)), rgb(var(--line))) top left / 14px 1.5px,
+      linear-gradient(rgb(var(--line)), rgb(var(--line))) top left / 1.5px 14px,
+      linear-gradient(rgb(var(--line)), rgb(var(--line))) top right / 14px 1.5px,
+      linear-gradient(rgb(var(--line)), rgb(var(--line))) top right / 1.5px 14px;
+    background-repeat: no-repeat;
+  }
+  .bp-crop::after {
+    transform: scaleY(-1);
+  }
+
+  .bp-btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-sm bg-pencil px-3 py-1.5 text-sm font-semibold text-pencil-ink transition-colors hover:bg-pencil/85 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .bp-btn-ghost {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-sm border border-line/50 px-2 py-1 text-sm text-ink transition-colors enabled:hover:border-line enabled:hover:bg-sheet disabled:opacity-50;
+  }
+
+  /* Version history (components/version-history.tsx) */
+  .s2a-label {
+    @apply font-display text-lg font-semibold text-ink;
+  }
+  .s2a-muted {
+    @apply text-ink-soft;
+  }
+  .s2a-add {
+    color: rgb(var(--add));
+  }
+  .s2a-del {
+    color: rgb(var(--del));
+  }
+  .s2a-version-row {
+    @apply flex items-center gap-3 rounded-sm border border-line/30 bg-sheet px-3 py-2 text-ink;
+  }
+  .s2a-version-row[data-active] {
+    @apply border-line;
+    box-shadow: inset 3px 0 0 rgb(var(--pencil));
+  }
+  .s2a-version-badge {
+    @apply flex h-8 min-w-9 shrink-0 items-center justify-center rounded-sm border border-line/60 px-1.5 font-display text-base font-semibold text-ink;
+  }
+  .s2a-btn-sm {
+    @apply bp-btn-ghost shrink-0 text-xs;
+  }
+  .s2a-select {
+    @apply rounded-sm border border-line/60 bg-sheet px-2 py-1 text-sm text-ink;
+  }
+  .s2a-diff-file {
+    @apply overflow-hidden rounded-sm border border-line/40 bg-sheet text-ink;
+  }
+  .s2a-diff-file > summary {
+    @apply border-b border-line/20;
+  }
+  .s2a-diff-add {
+    color: rgb(var(--add));
+    background: rgb(var(--add) / 0.12);
+  }
+  .s2a-diff-del {
+    color: rgb(var(--del));
+    background: rgb(var(--del) / 0.12);
   }
 }
 
@@ -70,12 +194,25 @@
   }
 }
 
-@layer base {
-  * {
-    @apply border-border;
+/* The hero's dimension line draws itself out from the middle, once, on load. */
+@keyframes bp-draw {
+  from {
+    transform: scaleX(0);
   }
-  body {
-    @apply bg-background text-foreground;
+}
+.bp-draw {
+  animation: bp-draw 1.1s cubic-bezier(0.65, 0, 0.35, 1) 0.2s backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -85,6 +222,6 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.2);
+  background: rgb(var(--line) / 0.35);
   border-radius: 10px;
 }
