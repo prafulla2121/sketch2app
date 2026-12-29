@@ -125,8 +125,7 @@ export default function VersionHistory({
               .map((f) => (
                 <details key={f.path} open className="s2a-diff-file mb-3">
                   <summary className="cursor-pointer px-2 py-1 font-mono text-xs">
-                    {f.path}{" "}
-                    <span className="s2a-muted">({f.status})</span>{" "}
+                    {f.path} <span className="s2a-muted">({f.status})</span>{" "}
                     <span className="s2a-add">+{f.added}</span>{" "}
                     <span className="s2a-del">−{f.removed}</span>
                   </summary>
@@ -194,7 +193,10 @@ function countChanges(
   after: Version["files"],
 ): { added: number; removed: number } {
   return diffFiles(before, after).reduce(
-    (sum, f) => ({ added: sum.added + f.added, removed: sum.removed + f.removed }),
+    (sum, f) => ({
+      added: sum.added + f.added,
+      removed: sum.removed + f.removed,
+    }),
     { added: 0, removed: 0 },
   );
 }

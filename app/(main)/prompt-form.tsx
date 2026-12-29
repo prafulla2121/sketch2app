@@ -390,11 +390,19 @@ export default function PromptForm({ models }: { models: ModelOption[] }) {
             <LoadingButton
               className="bp-btn shrink-0 px-4"
               type="submit"
-              disabled={screenshotLoading || prompt.length === 0}
+              disabled={
+                screenshotLoading || prompt.length === 0 || models.length === 0
+              }
             >
               Build app
             </LoadingButton>
           </div>
+          {models.length === 0 && (
+            <p role="status" className="px-4 pb-3 text-sm text-accent">
+              No model is configured on this server yet (missing
+              GEMINI_API_KEY), so generation is switched off.
+            </p>
+          )}
 
           {isPending && <LoadingMessage hasScreenshot={Boolean(image)} />}
         </div>
