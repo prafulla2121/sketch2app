@@ -47,3 +47,5 @@ public/preview-vendor/*
 /.codex
 app/(main)/apps/*
 .env*
+.pnpm-store
+!.env.example
