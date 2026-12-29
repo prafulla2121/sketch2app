@@ -1,113 +1,61 @@
-export const FALLBACK_MODEL = "deepseek-ai/DeepSeek-V4.1-Flash";
-export const SCREENSHOT_MODEL = "zai-org/GLM-5.3-Flash";
-export const GLM_MODEL = "zai-org/GLM-5.3";
+// Free-tier models only. Ids are "<provider>:<model>" (see lib/llm.ts).
+export const FALLBACK_MODEL = "gemini:gemini-2.5-flash";
+// Vision model that turns an uploaded sketch/screenshot into a written spec.
+export const VISION_MODEL = "gemini:gemini-2.5-flash";
+// Cheap fast model for 3-5 word chat titles.
+export const TITLE_MODEL = "gemini:gemini-2.5-flash-lite";
+export const PLANNING_MODEL = FALLBACK_MODEL;
 
-// Legacy model IDs resolve to a current model (usually the fallback) so
-// existing chats/DB rows never depend on retired or unreliable serverless models.
-export const MODEL_ALIASES: Record<string, string> = {
-  "zai-org/GLM-5.2": GLM_MODEL,
-  "zai-org/GLM-4.6": FALLBACK_MODEL,
-  "zai-org/GLM-5": FALLBACK_MODEL,
-  "zai-org/GLM-5.1": FALLBACK_MODEL,
-  "moonshotai/Kimi-K2.6": FALLBACK_MODEL,
-  "moonshotai/Kimi-K2.7-Code": FALLBACK_MODEL,
-  "nvidia/nemotron-3-ultra-550b-a55b": FALLBACK_MODEL,
-  "Qwen/Qwen2.5-Coder-32B-Instruct": FALLBACK_MODEL,
-  "MiniMaxAI/MiniMax-M2.5": FALLBACK_MODEL,
-  "MiniMaxAI/MiniMax-M2.7": FALLBACK_MODEL,
-  "moonshotai/Kimi-K2.5": FALLBACK_MODEL,
-  "moonshotai/Kimi-K2-Instruct-0905": FALLBACK_MODEL,
-  "deepseek-ai/DeepSeek-V3.1": FALLBACK_MODEL,
-  "Qwen/Qwen3-Coder-Next-FP8": FALLBACK_MODEL,
-  "Qwen/Qwen3-Coder-480B-A35B-Instruct-FP8": FALLBACK_MODEL,
-  "Qwen/Qwen3-235B-A22B-Instruct-2507-tput": FALLBACK_MODEL,
-  "Qwen/Qwen3-235B-A22B-Instruct-2507-FP8": FALLBACK_MODEL,
-  "deepseek-ai/DeepSeek-V3": FALLBACK_MODEL,
-  "deepseek-ai/DeepSeek-V4-Flash-0731": FALLBACK_MODEL,
-};
+// Stored ids that should map to a current model. Empty for now; kept so a
+// retired free model can be migrated without breaking old chats.
+export const MODEL_ALIASES: Record<string, string> = {};
 
 // Maps a model id through MODEL_ALIASES without allowlisting. Only for local
-// benchmark scripts; request input must go through resolveModel.
+// scripts; request input must go through resolveModel.
 export function resolveModelAlias(model: string): string {
   return Object.hasOwn(MODEL_ALIASES, model) ? MODEL_ALIASES[model] : model;
 }
 
-// Returns the Together model id for an approved model (an entry in MODELS or a
+// Returns the model id for an approved model (an entry in MODELS or a
 // MODEL_ALIASES key), or null for anything else. Every caller-supplied or
-// stored model id must pass through here before it reaches Together.
+// stored model id must pass through here before it reaches a provider.
 export function resolveModel(model: unknown): string | null {
   if (typeof model !== "string") return null;
   const resolved = resolveModelAlias(model);
   return MODELS.some((option) => option.value === resolved) ? resolved : null;
 }
 
-// Model used for the high-quality "software architect" plan step in
-// create-chat. Must support non-streaming completions (create-chat calls it
-// with stream=false). Qwen3-Coder-* and Qwen3 235B FP8 are now non-serverless
-// on Together.
-export const PLANNING_MODEL = GLM_MODEL;
-
 export type ModelOption = {
   label: string;
   value: string;
   hidden?: boolean;
-  // Optional muted hint shown next to the label in the picker (e.g. "slower").
+  // Optional muted hint shown next to the label in the picker.
   note?: string;
 };
 
-// Selectable (non-hidden) models are the fast, reliable set, ordered as they
-// appear in the picker. The first visible entry is also the default model.
-// Qwen3.7 Max, MiniMax M3 and the old Qwen 3 235B were dropped from the picker
-// for slow/inconsistent serverless throughput, but stay here as hidden entries
-// so existing chats and MODEL_ALIASES keep resolving them.
+// The first visible entry is the default model. A provider only shows up in
+// the picker when its API key is set (see hasProviderKey in lib/llm.ts).
 export const MODELS: ModelOption[] = [
+  { label: "Gemini 2.5 Flash", value: FALLBACK_MODEL, note: "Google" },
   {
-    label: "DeepSeek V4.1 Flash",
-    value: FALLBACK_MODEL,
+    label: "Gemini 3.1 Flash Lite",
+    value: "gemini:gemini-3.1-flash-lite",
+    note: "Google · fast",
   },
   {
-    label: "DeepSeek V4 Flash",
-    value: "deepseek-ai/DeepSeek-V4-Flash-0731",
-    hidden: true,
-  },
-  {
-    label: "GLM 5.3",
-    value: GLM_MODEL,
-  },
-  {
-    label: "GLM 5.2",
-    value: "zai-org/GLM-5.2",
-    hidden: true,
-  },
-  {
-    label: "Qwen3.7 Max",
-    value: "Qwen/Qwen3.7-Max",
-    hidden: true,
-  },
-  {
-    label: "MiniMax M3",
-    value: "MiniMaxAI/MiniMax-M3",
-    hidden: true,
-  },
-  {
-    label: "Qwen 3 235B",
-    value: "Qwen/Qwen3-235B-A22B-Instruct-2507-FP8",
-    hidden: true,
-  },
-  {
-    label: "DeepSeek V3",
-    value: "deepseek-ai/DeepSeek-V3",
-    hidden: true,
-  },
-  {
-    label: "Qwen 3 235B",
-    value: "Qwen/Qwen3-235B-A22B-Instruct-2507-tput",
-    hidden: true,
+    label: "Gemini 2.5 Flash Lite",
+    value: "gemini:gemini-2.5-flash-lite",
+    note: "Google · fast",
   },
   {
     label: "Llama 3.3 70B",
-    value: "meta-llama/Llama-3.3-70B-Instruct-Turbo",
-    hidden: true,
+    value: "groq:llama-3.3-70b-versatile",
+    note: "Groq",
+  },
+  {
+    label: "Qwen3 Coder",
+    value: "openrouter:qwen/qwen3-coder:free",
+    note: "OpenRouter",
   },
 ];
 

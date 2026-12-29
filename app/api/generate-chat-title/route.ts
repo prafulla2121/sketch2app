@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import Together from "together-ai";
+import { TITLE_MODEL } from "@/lib/constants";
+import { llm } from "@/lib/llm";
 import { getPrisma } from "@/lib/prisma";
 import {
   cleanGeneratedChatTitle,
@@ -17,8 +18,6 @@ import {
   claimOnce,
   enforceRateLimit,
 } from "@/lib/server-rate-limit";
-
-const TITLE_MODEL = "Qwen/Qwen3.5-9B";
 
 export async function POST(request: NextRequest) {
   const limited = await enforceRateLimit("chatTitle", request.headers);
@@ -122,12 +121,11 @@ export async function POST(request: NextRequest) {
       }
 
       const startedAt = performance.now();
-      const together = new Together();
-      const response = await together.chat.completions.create({
-        model: TITLE_MODEL,
+      const { client, model, provider } = llm(TITLE_MODEL);
+      const response = await client.chat.completions.create({
+        model,
         temperature: 0.2,
         max_tokens: 24,
-        chat_template_kwargs: { enable_thinking: false },
         messages: [
           {
             role: "system",
@@ -156,7 +154,7 @@ export async function POST(request: NextRequest) {
         output: generatedTitle,
         metadata: {
           model: TITLE_MODEL,
-          provider: "together",
+          provider,
         },
         metrics: {
           duration_ms: performance.now() - startedAt,
@@ -183,7 +181,6 @@ export async function POST(request: NextRequest) {
           route: "/api/generate-chat-title",
           chatId: chat.id,
           model: TITLE_MODEL,
-          provider: "together",
         },
       },
     });

@@ -22,8 +22,8 @@ export const RATE_LIMITS = {
   createChat: {
     failMode: "closed",
     rules: [
-      { limit: 10, windowSeconds: MINUTE },
-      { limit: 100, windowSeconds: DAY },
+      { limit: 5, windowSeconds: MINUTE },
+      { limit: 20, windowSeconds: DAY },
     ],
   },
   // POST /api/get-next-completion-stream-promise (paid: main generation).
@@ -32,8 +32,10 @@ export const RATE_LIMITS = {
   generation: {
     failMode: "closed",
     rules: [
-      { limit: 10, windowSeconds: MINUTE },
-      { limit: 200, windowSeconds: DAY },
+      { limit: 5, windowSeconds: MINUTE },
+      // Free-tier model quotas are shared by every visitor: keep one IP from
+      // spending the whole day's budget.
+      { limit: 40, windowSeconds: DAY },
     ],
   },
   // POST /api/generate-chat-title (paid; also limited to once per chat)
@@ -58,22 +60,6 @@ export const RATE_LIMITS = {
     rules: [
       { limit: 30, windowSeconds: MINUTE },
       { limit: 400, windowSeconds: DAY },
-    ],
-  },
-  // POST /api/s3-upload (presigned PUT)
-  imageUpload: {
-    failMode: "closed",
-    rules: [
-      { limit: 10, windowSeconds: MINUTE },
-      { limit: 50, windowSeconds: DAY },
-    ],
-  },
-  // POST /api/s3-upload/complete
-  imageUploadComplete: {
-    failMode: "closed",
-    rules: [
-      { limit: 10, windowSeconds: MINUTE },
-      { limit: 50, windowSeconds: DAY },
     ],
   },
   // GET /api/og

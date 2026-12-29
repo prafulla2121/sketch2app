@@ -3,6 +3,8 @@ import bgImg from "@/public/halo.webp";
 import Image from "next/image";
 import Link from "next/link";
 
+import { MODELS } from "@/lib/constants";
+import { hasProviderKey } from "@/lib/llm";
 import PromptForm from "./prompt-form";
 
 export default function Home() {
@@ -41,7 +43,9 @@ export default function Home() {
             <span className="text-blue-500">app</span>
           </h1>
 
-          <PromptForm />
+          <PromptForm
+            models={MODELS.filter((m) => !m.hidden && hasProviderKey(m.value))}
+          />
         </main>
 
         <Footer />

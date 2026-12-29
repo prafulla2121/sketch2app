@@ -15,8 +15,6 @@ export type RunnerOutput = {
   screenshot: string | null;
 };
 
-type HarnessResult = Omit<RunnerOutput, "screenshot">;
-
 export type EvalHarnessSession = {
   renderFiles: (
     files: GeneratedFile[],

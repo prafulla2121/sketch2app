@@ -1,6 +1,6 @@
 import { z } from "zod";
-import Together from "together-ai";
 import { FALLBACK_MODEL, resolveModel } from "@/lib/constants";
+import { llm, maxOutputTokens } from "@/lib/llm";
 import {
   GENERATION_DEADLINE_MS,
   superviseCompletionStream,
@@ -181,7 +181,6 @@ export async function POST(req: Request) {
     messages = [messages[0], messages[1], messages[2], ...messages.slice(-7)];
   }
 
-  const together = new Together();
   // Chats created before the allowlist may store arbitrary model ids.
   const storedModel = resolveModel(message.chat.model);
   if (!storedModel) {
@@ -190,14 +189,9 @@ export async function POST(req: Request) {
     );
   }
   const resolvedModel = storedModel ?? FALLBACK_MODEL;
+  const { client, model: providerModel, provider } = llm(resolvedModel);
   const temperature = 0.4;
-  // 20000, up from the benchmarked 13000: chat USzt_maT7friospM hit the 13k
-  // cap mid-file on a detailed prompt, truncating the last fence — the file
-  // was dropped and the preview failed with "Cannot resolve". A cap is not a
-  // target, so typical generations are unaffected; only would-be truncations
-  // keep streaming. The lifecycle deadline below stops unusually long runs
-  // before Vercel's hard timeout and lets the client retain completed files.
-  const maxTokens = 20000;
+  const maxTokens = maxOutputTokens(provider);
   const inputMessages = messages.map((m) => ({
     role: m.role,
     content: m.content,
@@ -224,7 +218,7 @@ export async function POST(req: Request) {
         requestedModel: message.chat.model,
         resolvedModel,
         model: resolvedModel,
-        provider: "together",
+        provider,
         messageCount: inputMessages.length,
         promptChars,
         temperature,
@@ -233,12 +227,11 @@ export async function POST(req: Request) {
     },
   });
 
-  let stream: ReturnType<typeof together.chat.completions.stream>;
+  let stream: ReturnType<typeof client.chat.completions.stream>;
   try {
-    stream = together.chat.completions.stream(
+    stream = client.chat.completions.stream(
       {
-        model: resolvedModel,
-        reasoning: { enabled: false },
+        model: providerModel,
         messages: inputMessages,
         temperature,
         max_tokens: maxTokens,

@@ -127,7 +127,7 @@ test("store failures fail closed for paid routes and open for og images", async 
     { ok: false, reason: "unavailable" },
   );
   assert.deepEqual(
-    await checkRateLimit("imageUpload", "1.2.3.4", { store: failing }),
+    await checkRateLimit("createChat", "1.2.3.4", { store: failing }),
     { ok: false, reason: "unavailable" },
   );
   assert.deepEqual(

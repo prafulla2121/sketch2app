@@ -36,7 +36,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { ChatCompletionStream } from "together-ai/lib/ChatCompletionStream.mjs";
+import { ChatCompletionStream } from "openai/lib/ChatCompletionStream";
 import ChatBox from "./chat-box";
 import ChatLog from "./chat-log";
 import CodeViewer from "./code-viewer";
@@ -65,7 +65,9 @@ export default function PageClient({ chat }: { chat: Chat }) {
   const [isShowingCodeViewer, setIsShowingCodeViewer] = useState(
     chat.messages.some((m) => m.role === "assistant"),
   );
-  const [activeTab, setActiveTab] = useState<"code" | "preview">("preview");
+  const [activeTab, setActiveTab] = useState<"code" | "preview" | "history">(
+    "preview",
+  );
   const router = useRouter();
   const isHandlingStreamRef = useRef(false);
   const isUpdatingTitleRef = useRef(false);
