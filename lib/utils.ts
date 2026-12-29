@@ -188,23 +188,33 @@ export function sanitizeAssistantOutput(markdown: string): string {
   return out.trimStart();
 }
 
+// Gemini (3.1 Flash Lite in particular) sometimes returns a reply with every
+// ``` removed, leaving bare "tsx{path=src/App.tsx}" header lines between
+// files. When a reply has no backticks at all but has such headers, rebuild
+// the fences. Final parse only: while streaming, the last file is unfinished
+// and must not be closed early.
+export function restoreStrippedFences(text: string): string {
+  const header = /^[a-z]+\{path=[^}\n]*\}$/m;
+  if (text.includes("```") || !header.test(text)) return text;
+  return text
+    .split(/^(?=[a-z]+\{path=[^}\n]*\}$)/m)
+    .map((part) =>
+      header.test(part.split("\n", 1)[0])
+        ? "```" + part.trimEnd() + "\n```"
+        : part,
+    )
+    .join("\n");
+}
+
 export function extractAllCodeBlocks(input: string): Array<{
   code: string;
   language: string;
   path: string;
   fullMatch: string;
 }> {
-  const sanitized = sanitizeAssistantOutput(input);
-  // When a whole reply is one code block, Gemini can return it with both
-  // fences stripped ("tsx{path=...}\n<code>"). The opener is restored in
-  // normalizeFenceOpeners; close it here too. Only for this shape, so a reply
-  // cut off mid-file still drops its unfinished last file.
-  const fencesStripped =
-    /^\s*[a-z]+\{path=[^}\n]*\}/.test(sanitized) &&
-    !sanitized.trimEnd().endsWith("```");
-  input = fencesStripped
-    ? normalizeFenceOpeners(sanitized.trimEnd()) + "\n```"
-    : normalizeFenceOpeners(sanitized);
+  input = normalizeFenceOpeners(
+    restoreStrippedFences(sanitizeAssistantOutput(input)),
+  );
   const codeBlockRegex = /```([^\n]*)\n([\s\S]*?)\n```/g;
   const files: Array<{
     code: string;
@@ -275,9 +285,6 @@ export function normalizeFenceOpeners(markdown: string): string {
   const pathFence = String.raw`\x60\x60\x60[^\n\x60]*\{path=[^}\n]*\}`;
   return (
     markdown
-      // Gemini sometimes starts its reply with the fence tag but drops the
-      // opening backticks ("tsx{path=src/App.tsx}\n..."); restore them.
-      .replace(/^(\s*)([a-z]+\{path=[^}\n]*\})/, "$1```$2")
       // Newline before a glued opener (prose directly before the fence).
       .replace(new RegExp(String.raw`([^\n])(${pathFence})`, "g"), "$1\n$2")
       // Newline after the opener tag when code is glued onto the same line.

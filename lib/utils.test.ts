@@ -317,19 +317,16 @@ test("tagless blocks get distinct intelligent names", () => {
   assert.deepEqual(names, ["navbar.tsx", "hero.tsx", "navbar-2.tsx"]);
 });
 
-test("a reply that starts with a fence tag but no backticks still parses", () => {
-  const reply = "tsx{path=src/App.tsx}\nexport default function App() {}\n```";
+test("replies with every fence stripped (Gemini) still parse", () => {
+  const reply =
+    "tsx{path=src/App.tsx}\nimport { a } from './lib/a';\nexport default () => a;\n" +
+    "ts{path=src/lib/a.ts}\nexport const a = 1;\n";
   assert.deepEqual(
     extractAllCodeBlocks(reply).map((f) => [f.path, f.code]),
-    [["src/App.tsx", "export default function App() {}"]],
-  );
-  // Both fences stripped (whole reply is one block).
-  assert.deepEqual(
-    extractAllCodeBlocks("tsx{path=src/App.tsx}\nconst a = 1;\n").map((f) => [
-      f.path,
-      f.code,
-    ]),
-    [["src/App.tsx", "const a = 1;"]],
+    [
+      ["src/App.tsx", "import { a } from './lib/a';\nexport default () => a;"],
+      ["src/lib/a.ts", "export const a = 1;"],
+    ],
   );
   // A normal reply cut off mid-file still drops the unfinished file.
   assert.deepEqual(
@@ -338,6 +335,6 @@ test("a reply that starts with a fence tag but no backticks still parses", () =>
     ).map((f) => f.path),
     ["src/a.ts"],
   );
-  // Prose that merely mentions a tag is left alone.
+  // Prose that merely mentions a tag mid-line is left alone.
   assert.equal(extractAllCodeBlocks("Use tsx{path=x} fences").length, 0);
 });
