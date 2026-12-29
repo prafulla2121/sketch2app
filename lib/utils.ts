@@ -249,6 +249,9 @@ export type ReplySegment =
 export function normalizeFenceOpeners(markdown: string): string {
   const pathFence = String.raw`\x60\x60\x60[^\n\x60]*\{path=[^}\n]*\}`;
   return markdown
+    // Gemini sometimes starts its reply with the fence tag but drops the
+    // opening backticks ("tsx{path=src/App.tsx}\n..."); restore them.
+    .replace(/^(\s*)([a-z]+\{path=[^}\n]*\})/, "$1```$2")
     // Newline before a glued opener (prose directly before the fence).
     .replace(new RegExp(String.raw`([^\n])(${pathFence})`, "g"), "$1\n$2")
     // Newline after the opener tag when code is glued onto the same line.

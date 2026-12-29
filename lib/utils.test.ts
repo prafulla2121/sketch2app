@@ -315,3 +315,13 @@ test("tagless blocks get distinct intelligent names", () => {
   assert.notEqual(names[0], names[1]);
   assert.deepEqual(names, ["navbar.tsx", "hero.tsx", "navbar-2.tsx"]);
 });
+
+test("a reply that starts with a fence tag but no backticks still parses", () => {
+  const reply = "tsx{path=src/App.tsx}\nexport default function App() {}\n```";
+  assert.deepEqual(
+    extractAllCodeBlocks(reply).map((f) => [f.path, f.code]),
+    [["src/App.tsx", "export default function App() {}"]],
+  );
+  // Prose that merely mentions a tag is left alone.
+  assert.equal(extractAllCodeBlocks("Use tsx{path=x} fences").length, 0);
+});
