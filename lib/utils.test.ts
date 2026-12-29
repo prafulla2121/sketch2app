@@ -258,7 +258,8 @@ test("closed <thinking> is stripped but real files after it survive", () => {
 
 // Direct unit coverage for the stripper itself.
 test("stripThinkingBlocks removes closed blocks and keeps surrounding text", () => {
-  const md = "Intro.\n<thinking>plan A</thinking>\nMiddle.\n<thinking>plan B</thinking>\nOutro.";
+  const md =
+    "Intro.\n<thinking>plan A</thinking>\nMiddle.\n<thinking>plan B</thinking>\nOutro.";
   assert.equal(stripThinkingBlocks(md), "Intro.\n\nMiddle.\n\nOutro.");
 });
 
@@ -321,6 +322,21 @@ test("a reply that starts with a fence tag but no backticks still parses", () =>
   assert.deepEqual(
     extractAllCodeBlocks(reply).map((f) => [f.path, f.code]),
     [["src/App.tsx", "export default function App() {}"]],
+  );
+  // Both fences stripped (whole reply is one block).
+  assert.deepEqual(
+    extractAllCodeBlocks("tsx{path=src/App.tsx}\nconst a = 1;\n").map((f) => [
+      f.path,
+      f.code,
+    ]),
+    [["src/App.tsx", "const a = 1;"]],
+  );
+  // A normal reply cut off mid-file still drops the unfinished file.
+  assert.deepEqual(
+    extractAllCodeBlocks(
+      "```tsx{path=src/a.ts}\nok\n```\n```tsx{path=src/b.ts}\nhalf",
+    ).map((f) => f.path),
+    ["src/a.ts"],
   );
   // Prose that merely mentions a tag is left alone.
   assert.equal(extractAllCodeBlocks("Use tsx{path=x} fences").length, 0);

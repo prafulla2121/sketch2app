@@ -9,7 +9,6 @@ import { LogoMark } from "@/components/header";
 import ThemeToggle from "@/components/theme-toggle";
 import {
   parseReplySegments,
-  extractFirstCodeBlock,
   getFilesFromMessage,
   sanitizeAssistantOutput,
 } from "@/lib/utils";
@@ -82,7 +81,9 @@ export default function PageClient({ chat }: { chat: Chat }) {
   const isUpdatingTitleRef = useRef(false);
   const [activeMessage, setActiveMessage] = useState(
     chat.messages
-      .filter((m) => m.role === "assistant" && extractFirstCodeBlock(m.content))
+      .filter(
+        (m) => m.role === "assistant" && getFilesFromMessage(m).length > 0,
+      )
       .at(-1),
   );
 

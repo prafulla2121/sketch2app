@@ -4,7 +4,10 @@ import { twMerge } from "tailwind-merge";
 // Parse a code-fence header (the text after the opening ``` on the opener line)
 // into a language and an optional explicit path/filename. `path` is null when
 // the header declares no path (the caller then falls back to other sources).
-function parseFenceHeader(tag: string): { language: string; path: string | null } {
+function parseFenceHeader(tag: string): {
+  language: string;
+  path: string | null;
+} {
   const raw = tag || "";
   const langMatch = raw.match(/^([A-Za-z0-9]+)/);
   const language = langMatch ? langMatch[1] : "text";
@@ -12,7 +15,11 @@ function parseFenceHeader(tag: string): { language: string; path: string | null 
   const filenameMatch = raw.match(
     /(?:\{\s*)?filename\s*=\s*([^}\s]+)(?:\s*\})?/,
   );
-  const path = pathMatch ? pathMatch[1] : filenameMatch ? filenameMatch[1] : null;
+  const path = pathMatch
+    ? pathMatch[1]
+    : filenameMatch
+      ? filenameMatch[1]
+      : null;
   return { language, path };
 }
 
@@ -61,7 +68,10 @@ function resolveBlockPath(
       code: lines.slice(1).join("\n"),
     };
   }
-  const { name, extension } = generateIntelligentFilename(code, header.language);
+  const { name, extension } = generateIntelligentFilename(
+    code,
+    header.language,
+  );
   const path = extension ? `${name}.${extension}` : name;
   return { language: header.language, path, code };
 }
@@ -184,7 +194,17 @@ export function extractAllCodeBlocks(input: string): Array<{
   path: string;
   fullMatch: string;
 }> {
-  input = normalizeFenceOpeners(sanitizeAssistantOutput(input));
+  const sanitized = sanitizeAssistantOutput(input);
+  // When a whole reply is one code block, Gemini can return it with both
+  // fences stripped ("tsx{path=...}\n<code>"). The opener is restored in
+  // normalizeFenceOpeners; close it here too. Only for this shape, so a reply
+  // cut off mid-file still drops its unfinished last file.
+  const fencesStripped =
+    /^\s*[a-z]+\{path=[^}\n]*\}/.test(sanitized) &&
+    !sanitized.trimEnd().endsWith("```");
+  input = fencesStripped
+    ? normalizeFenceOpeners(sanitized.trimEnd()) + "\n```"
+    : normalizeFenceOpeners(sanitized);
   const codeBlockRegex = /```([^\n]*)\n([\s\S]*?)\n```/g;
   const files: Array<{
     code: string;
@@ -205,7 +225,12 @@ export function extractAllCodeBlocks(input: string): Array<{
     // distinct blocks never collapse into one when merged by path.
     const resolved = resolveBlockPath(fenceTag, rawCode);
     const path = dedupePath(resolved.path, usedPaths);
-    files.push({ code: resolved.code, language: resolved.language, path, fullMatch });
+    files.push({
+      code: resolved.code,
+      language: resolved.language,
+      path,
+      fullMatch,
+    });
   }
 
   return files;
@@ -248,14 +273,16 @@ export type ReplySegment =
 // closing fences and ordinary inline code are untouched.
 export function normalizeFenceOpeners(markdown: string): string {
   const pathFence = String.raw`\x60\x60\x60[^\n\x60]*\{path=[^}\n]*\}`;
-  return markdown
-    // Gemini sometimes starts its reply with the fence tag but drops the
-    // opening backticks ("tsx{path=src/App.tsx}\n..."); restore them.
-    .replace(/^(\s*)([a-z]+\{path=[^}\n]*\})/, "$1```$2")
-    // Newline before a glued opener (prose directly before the fence).
-    .replace(new RegExp(String.raw`([^\n])(${pathFence})`, "g"), "$1\n$2")
-    // Newline after the opener tag when code is glued onto the same line.
-    .replace(new RegExp(String.raw`(${pathFence})[ \t]+(?=\S)`, "g"), "$1\n");
+  return (
+    markdown
+      // Gemini sometimes starts its reply with the fence tag but drops the
+      // opening backticks ("tsx{path=src/App.tsx}\n..."); restore them.
+      .replace(/^(\s*)([a-z]+\{path=[^}\n]*\})/, "$1```$2")
+      // Newline before a glued opener (prose directly before the fence).
+      .replace(new RegExp(String.raw`([^\n])(${pathFence})`, "g"), "$1\n$2")
+      // Newline after the opener tag when code is glued onto the same line.
+      .replace(new RegExp(String.raw`(${pathFence})[ \t]+(?=\S)`, "g"), "$1\n")
+  );
 }
 
 export function parseReplySegments(markdown: string): ReplySegment[] {
