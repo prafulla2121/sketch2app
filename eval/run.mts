@@ -18,7 +18,7 @@ import { screenshotToCodePrompt, sketchUserMessage } from "../lib/prompts";
 import { llm, maxOutputTokens } from "../lib/llm";
 import { MODELS, VISION_MODEL } from "../lib/constants";
 import { extractAllCodeBlocks } from "../lib/utils";
-import { chromium } from "playwright";
+import { chromium, type Browser } from "playwright";
 import { createEvalHarnessSession } from "../scripts/benchmark/eval-runner";
 
 type Outcome =
@@ -47,6 +47,7 @@ const { values } = parseArgs({
     "delay-ms": { type: "string", default: "4000" },
     only: { type: "string" },
     "report-only": { type: "boolean", default: false },
+    rescore: { type: "boolean", default: false },
   },
 });
 
@@ -71,8 +72,8 @@ async function loadCases(): Promise<Case[]> {
   const sketches = (await fs.readdir("eval/sketches")).filter((f) =>
     f.endsWith(".png"),
   );
+  // Sketches first so they are covered even when a daily quota cuts a run short.
   return [
-    ...prompts.map((p) => ({ ...p, kind: "prompt" as const })),
     ...(await Promise.all(
       sketches.map(async (file) => ({
         id: "sketch-" + file.replace(".png", ""),
@@ -85,6 +86,7 @@ async function loadCases(): Promise<Case[]> {
           ),
       })),
     )),
+    ...prompts.map((p) => ({ ...p, kind: "prompt" as const })),
   ];
 }
 
@@ -128,6 +130,59 @@ async function generate(model: string, c: Case) {
   return res.choices[0].message?.content ?? "";
 }
 
+const rawFile = (model: string, caseId: string) =>
+  path.join(
+    RESULTS_DIR,
+    "raw",
+    path.basename(resultFile(model), ".jsonl"),
+    caseId + ".md",
+  );
+
+// Parses a model reply and renders it in a fresh harness page (so one hung
+// render can't leak into the next case).
+async function score(
+  browser: Browser,
+  model: string,
+  c: Case,
+  text: string,
+  genMs: number,
+): Promise<Result> {
+  const files = extractAllCodeBlocks(text).map((f) => ({
+    path: f.path,
+    content: f.code,
+  }));
+  if (files.length === 0)
+    return make(model, c, "no_files", text.slice(0, 200), genMs, 0);
+  let session;
+  try {
+    session = await createEvalHarnessSession({
+      baseUrl: values["base-url"],
+      browser,
+    });
+    const out = await session.renderFiles(files);
+    const outcome = !out.build.ok
+      ? "build_error"
+      : !out.runtime.ok
+        ? "runtime_error"
+        : "pass";
+    const detail = !out.build.ok
+      ? out.build.stderr.slice(0, 300)
+      : out.runtime.consoleErrors.join(" | ").slice(0, 300);
+    return make(model, c, outcome, detail, genMs, files.length);
+  } catch (error) {
+    return make(
+      model,
+      c,
+      "render_timeout",
+      String(error).slice(0, 200),
+      genMs,
+      files.length,
+    );
+  } finally {
+    await session?.close();
+  }
+}
+
 async function run(models: string[]) {
   const cases = (await loadCases()).filter(
     (c) => !values.only || values.only.split(",").includes(c.id),
@@ -136,15 +191,29 @@ async function run(models: string[]) {
   await fs.mkdir(RESULTS_DIR, { recursive: true });
   try {
     for (const model of models) {
+      const previous = await readResults(resultFile(model));
+      if (values.rescore) {
+        // Re-render saved replies (e.g. after a parser fix); no model calls.
+        const rescored: Result[] = [];
+        for (const r of previous) {
+          const c = cases.find((x) => x.id === r.caseId);
+          const text = await fs
+            .readFile(rawFile(model, r.caseId), "utf8")
+            .catch(() => null);
+          rescored.push(
+            c && text !== null
+              ? await score(browser, model, c, text, r.genMs)
+              : r,
+          );
+          log(rescored.at(-1)!);
+        }
+        await writeResults(model, rescored);
+        continue;
+      }
       // Quota/provider failures are retried on the next run (free tiers reset
       // daily); every other outcome is final.
-      const kept = (await readResults(resultFile(model))).filter(
-        (r) => r.outcome !== "provider_error",
-      );
-      await fs.writeFile(
-        resultFile(model),
-        kept.map((r) => JSON.stringify(r) + "\n").join(""),
-      );
+      const kept = previous.filter((r) => r.outcome !== "provider_error");
+      await writeResults(model, kept);
       const done = new Set(kept.map((r) => r.caseId));
       for (const c of cases) {
         if (done.has(c.id)) continue;
@@ -153,47 +222,11 @@ async function run(models: string[]) {
         try {
           const text = await generate(model, c);
           const genMs = Date.now() - started;
-          const files = extractAllCodeBlocks(text).map((f) => ({
-            path: f.path,
-            content: f.code,
-          }));
-          if (files.length === 0) {
-            result = make(model, c, "no_files", text.slice(0, 200), genMs, 0);
-          } else {
-            // A fresh harness page per case, so one hung render can't leak into the next.
-            const session = await createEvalHarnessSession({
-              baseUrl: values["base-url"],
-              browser,
-            });
-            try {
-              const out = await session.renderFiles(files);
-              result = make(
-                model,
-                c,
-                !out.build.ok
-                  ? "build_error"
-                  : !out.runtime.ok
-                    ? "runtime_error"
-                    : "pass",
-                !out.build.ok
-                  ? out.build.stderr.slice(0, 300)
-                  : out.runtime.consoleErrors.join(" | ").slice(0, 300),
-                genMs,
-                files.length,
-              );
-            } catch (error) {
-              result = make(
-                model,
-                c,
-                "render_timeout",
-                String(error).slice(0, 200),
-                genMs,
-                files.length,
-              );
-            } finally {
-              await session.close();
-            }
-          }
+          await fs.mkdir(path.dirname(rawFile(model, c.id)), {
+            recursive: true,
+          });
+          await fs.writeFile(rawFile(model, c.id), text);
+          result = await score(browser, model, c, text, genMs);
         } catch (error) {
           result = make(
             model,
@@ -205,15 +238,33 @@ async function run(models: string[]) {
           );
         }
         await fs.appendFile(resultFile(model), JSON.stringify(result) + "\n");
-        console.log(
-          `${model}  ${c.id.padEnd(22)} ${result.outcome}  ${result.detail.slice(0, 90)}`,
-        );
+        log(result);
         await new Promise((r) => setTimeout(r, Number(values["delay-ms"])));
+        if (
+          result.outcome === "provider_error" &&
+          /per day/i.test(result.detail)
+        ) {
+          console.log(`${model}: daily free quota used up, moving on`);
+          break;
+        }
       }
     }
   } finally {
     await browser.close();
   }
+}
+
+function log(r: Result) {
+  console.log(
+    `${r.model}  ${r.caseId.padEnd(22)} ${r.outcome}  ${r.detail.slice(0, 90)}`,
+  );
+}
+
+async function writeResults(model: string, results: Result[]) {
+  await fs.writeFile(
+    resultFile(model),
+    results.map((r) => JSON.stringify(r) + "\n").join(""),
+  );
 }
 
 function make(

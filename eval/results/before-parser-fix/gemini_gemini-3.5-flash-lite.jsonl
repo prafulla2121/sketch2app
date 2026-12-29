@@ -1,0 +1,12 @@
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"sketch-dashboard","kind":"sketch","outcome":"build_error","detail":"App.tsx:2:7: No matching export in \"vfs:types.ts\" for import \"default\"","genMs":7142,"files":1,"at":"2026-12-29T19:54:32.202Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"sketch-login","kind":"sketch","outcome":"pass","detail":"","genMs":20269,"files":4,"at":"2026-12-29T19:55:03.996Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"sketch-pricing","kind":"sketch","outcome":"pass","detail":"","genMs":21618,"files":7,"at":"2026-12-29T19:55:35.302Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"sketch-todo","kind":"sketch","outcome":"pass","detail":"","genMs":14490,"files":6,"at":"2026-12-29T19:56:44.238Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"sketch-weather","kind":"sketch","outcome":"build_error","detail":"App.tsx:2:7: No matching export in \"vfs:types/weather.ts\" for import \"default\"","genMs":7358,"files":1,"at":"2026-12-29T19:57:00.291Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"counter","kind":"prompt","outcome":"pass","detail":"","genMs":10616,"files":5,"at":"2026-12-29T19:57:22.146Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"todo","kind":"prompt","outcome":"pass","detail":"","genMs":15776,"files":5,"at":"2026-12-29T19:57:49.449Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"pomodoro","kind":"prompt","outcome":"pass","detail":"","genMs":19210,"files":8,"at":"2026-12-29T19:58:18.054Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"calculator","kind":"prompt","outcome":"pass","detail":"","genMs":14540,"files":5,"at":"2026-12-29T19:58:44.235Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"tip-split","kind":"prompt","outcome":"pass","detail":"","genMs":23308,"files":5,"at":"2026-12-29T19:59:23.969Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"bmi","kind":"prompt","outcome":"pass","detail":"","genMs":27737,"files":6,"at":"2026-12-29T20:00:11.282Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"unit-converter","kind":"prompt","outcome":"provider_error","detail":"TimeoutError: page.waitForFunction: Timeout 30000ms exceeded.","genMs":74313,"files":0,"at":"2026-12-29T20:01:29.638Z"}
