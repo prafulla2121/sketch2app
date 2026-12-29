@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /chats/
+Disallow: /share/
+Disallow: /api/og
