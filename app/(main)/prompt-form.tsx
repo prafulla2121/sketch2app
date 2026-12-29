@@ -13,8 +13,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { uploadImage } from "@/lib/client-image-upload";
-import { MODELS, SUGGESTED_PROMPTS } from "@/lib/constants";
+import { sketchToDataUrl } from "@/lib/sketch-image";
+import { type ModelOption, SUGGESTED_PROMPTS } from "@/lib/constants";
 import { MAX_PROMPT_CHARS } from "@/lib/input-limits";
 import { generationRequestError, showRateLimitToast } from "@/lib/rate-limit";
 import { useRouter } from "next/navigation";
@@ -30,15 +30,13 @@ import {
 
 import { Context } from "./providers";
 
-export default function PromptForm() {
+export default function PromptForm({ models }: { models: ModelOption[] }) {
   const { setStreamPromise } = use(Context);
   const router = useRouter();
 
   const [prompt, setPrompt] = useState("");
-  const [model, setModel] = useState(
-    MODELS.find((candidate) => !candidate.hidden)?.value || MODELS[0].value,
-  );
-  const [screenshotToken, setScreenshotToken] = useState<string>();
+  const [model, setModel] = useState(models[0]?.value ?? "");
+  const [image, setImage] = useState<string>();
   const [screenshotPreviewUrl, setScreenshotPreviewUrl] = useState<string>();
   const [screenshotLoading, setScreenshotLoading] = useState(false);
   const [screenshotError, setScreenshotError] = useState<string>();
@@ -53,8 +51,8 @@ export default function PromptForm() {
   }, []);
 
   const selectedModel = useMemo(
-    () => MODELS.find((candidate) => candidate.value === model),
-    [model],
+    () => models.find((candidate) => candidate.value === model),
+    [model, models],
   );
 
   const handleScreenshotUpload = async (
@@ -68,16 +66,16 @@ export default function PromptForm() {
     const abortController = new AbortController();
     screenshotUploadAbortRef.current = abortController;
 
-    if (prompt.length === 0) setPrompt("Build this");
+    if (prompt.length === 0) setPrompt("Build this app from my sketch");
     setScreenshotLoading(true);
     setScreenshotError(undefined);
-    setScreenshotToken(undefined);
+    setImage(undefined);
     setScreenshotPreviewUrl(URL.createObjectURL(file));
 
     try {
-      const { token } = await uploadImage(file, abortController.signal);
+      const dataUrl = await sketchToDataUrl(file);
       if (uploadId === screenshotUploadIdRef.current) {
-        setScreenshotToken(token);
+        setImage(dataUrl);
       }
     } catch (error) {
       if (
@@ -104,7 +102,7 @@ export default function PromptForm() {
     screenshotUploadAbortRef.current?.abort();
     screenshotUploadAbortRef.current = null;
     setScreenshotLoading(false);
-    setScreenshotToken(undefined);
+    setImage(undefined);
     setScreenshotPreviewUrl(undefined);
     setScreenshotError(undefined);
     if (fileInputRef.current) fileInputRef.current.value = "";
@@ -150,7 +148,7 @@ export default function PromptForm() {
             body: JSON.stringify({
               prompt: promptValue,
               model: modelValue,
-              screenshotToken,
+              image,
             }),
           });
 
@@ -272,7 +270,7 @@ export default function PromptForm() {
                   <SelectValue>{selectedModel?.label}</SelectValue>
                 </SelectTrigger>
                 <SelectContent className="space-y-1 bg-white p-2">
-                  {MODELS.filter((candidate) => !candidate.hidden).map(
+                  {models.map(
                     (candidate) => (
                       <SelectItem
                         key={candidate.value}
@@ -330,7 +328,7 @@ export default function PromptForm() {
           </div>
 
           {isPending && (
-            <LoadingMessage hasScreenshot={Boolean(screenshotToken)} />
+            <LoadingMessage hasScreenshot={Boolean(image)} />
           )}
         </div>
 
@@ -368,7 +366,7 @@ function LoadingMessage({ hasScreenshot }: { hasScreenshot: boolean }) {
       <div className="flex flex-col items-center justify-center gap-2 text-gray-500">
         <span className="animate-pulse text-balance text-center text-sm md:text-base">
           {hasScreenshot
-            ? "Analyzing your screenshot..."
+            ? "Reading your sketch..."
             : "Creating your app..."}
         </span>
         <Spinner />

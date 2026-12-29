@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
-import { screenshotToCodePrompt } from "@/lib/prompts";
+import { screenshotToCodePrompt, sketchUserMessage } from "@/lib/prompts";
 import { buildProductionCodingPrompt } from "@/lib/prompt-config";
-import Together from "together-ai";
-import { resolveModel, SCREENSHOT_MODEL } from "@/lib/constants";
+import { resolveModel, VISION_MODEL } from "@/lib/constants";
+import { hasProviderKey, llm } from "@/lib/llm";
 import { createLocalChatTitle } from "@/lib/chat-title";
 import {
   flushBraintrust,
@@ -12,7 +12,6 @@ import {
   serializeBraintrustError,
 } from "@/lib/braintrust";
 import type { Span } from "braintrust";
-import { createValidatedImageDownloadUrl } from "@/lib/s3-image-storage";
 import { createChatRequestSchema } from "@/lib/input-limits";
 import { enforceRateLimit } from "@/lib/server-rate-limit";
 
@@ -30,29 +29,26 @@ export async function POST(request: NextRequest) {
     if (!parsed.success) {
       return NextResponse.json({ error: "Invalid request" }, { status: 400 });
     }
-    const { prompt, model, screenshotToken } = parsed.data;
+    const { prompt, model, image } = parsed.data;
     const resolvedModel = resolveModel(model);
-    if (!resolvedModel) {
+    if (!resolvedModel || !hasProviderKey(resolvedModel)) {
       return NextResponse.json({ error: "Unknown model" }, { status: 400 });
     }
     const chatId = createId();
 
     const createChat = async (rootSpan?: Span) => {
       let fullScreenshotDescription;
-      if (screenshotToken) {
+      if (image) {
         try {
           const describeScreenshot = async (span?: Span) => {
             const startedAt = performance.now();
-            const screenshotModel = SCREENSHOT_MODEL;
-            const together = new Together();
-            const screenshotUrl =
-              await createValidatedImageDownloadUrl(screenshotToken);
+            const screenshotModel = VISION_MODEL;
+            const { client, model: visionModel } = llm(screenshotModel);
 
-            const screenshotResponse = await together.chat.completions.create({
-              model: screenshotModel,
-              reasoning: { enabled: false },
+            const screenshotResponse = await client.chat.completions.create({
+              model: visionModel,
               temperature: 0.4,
-              max_tokens: 1000,
+              max_tokens: 1500,
               messages: [
                 {
                   role: "user",
@@ -61,7 +57,7 @@ export async function POST(request: NextRequest) {
                     {
                       type: "image_url",
                       image_url: {
-                        url: screenshotUrl,
+                        url: image,
                       },
                     },
                   ],
@@ -75,7 +71,7 @@ export async function POST(request: NextRequest) {
               output: description,
               metadata: {
                 model: screenshotModel,
-                provider: "together",
+                provider: "gemini",
               },
               metrics: {
                 duration_ms: performance.now() - startedAt,
@@ -99,7 +95,7 @@ export async function POST(request: NextRequest) {
                   metadata: {
                     chatId,
                     route: "/api/create-chat",
-                    provider: "together",
+                    provider: "gemini",
                   },
                 },
               })
@@ -121,10 +117,7 @@ export async function POST(request: NextRequest) {
 
       let userMessage: string;
       if (fullScreenshotDescription) {
-        userMessage =
-          prompt +
-          "RECREATE THIS APP AS CLOSELY AS POSSIBLE: " +
-          fullScreenshotDescription;
+        userMessage = sketchUserMessage(prompt, fullScreenshotDescription);
       } else {
         userMessage = prompt;
       }
@@ -188,7 +181,7 @@ export async function POST(request: NextRequest) {
         input: {
           prompt,
           requestedModel: model,
-          hasScreenshot: Boolean(screenshotToken),
+          hasScreenshot: Boolean(image),
         },
         metadata: {
           chatId,

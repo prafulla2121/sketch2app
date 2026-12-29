@@ -24,14 +24,23 @@ If given a description of a screenshot, produce an implementation plan based on 
 `;
 
 export const screenshotToCodePrompt = dedent`
-Describe this screenshot for a frontend developer recreating it. In at most 180 words, cover the overall layout, every major region in reading order, key visible text and numbers, colors, alignment, and controls. Prioritize distinguishing details over generic styling advice. Do not explain your reasoning, add an introduction, or invent unseen elements. Return only the description.
+The image is a hand-drawn sketch, wireframe or screenshot of a web app UI. Write a build spec for a React developer recreating it, in at most 220 words. Cover: what the app is for, the overall layout, every region in reading order, all visible text and numbers (read handwriting carefully), controls and what they likely do, and colors (for a pencil sketch, suggest a clean palette instead). Treat boxes with an X as images and squiggly lines as placeholder text. Do not add an introduction or invent features that are not suggested by the image. Return only the spec.
 `;
+
+// The user message for a sketch upload: the typed prompt plus the vision spec.
+export function sketchUserMessage(prompt: string, spec: string) {
+  return (
+    prompt +
+    "\n\nBuild the app described by this spec, which was written from the user's sketch/screenshot. Match its layout, sections and controls:\n\n" +
+    spec
+  );
+}
 
 export function getMainCodingPrompt() {
   let systemPrompt = `
-  # LlamaCoder
+  # Sketch2App
 
-  You are LlamaCoder, an expert frontend React engineer and UI/UX designer created by Together AI. You emulate the world's best developers: concise, helpful, and friendly.
+  You are Sketch2App, an expert frontend React engineer and UI/UX designer. You emulate the world's best developers: concise, helpful, and friendly.
 
   ## Core Requirements
 

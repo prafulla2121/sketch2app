@@ -6,13 +6,21 @@ export const MAX_PROMPT_CHARS = 10_000;
 // messages re-embed the files of an existing reply.
 export const MAX_ASSISTANT_MESSAGE_CHARS = 200_000;
 export const MAX_OG_PROMPT_CHARS = 100;
+// ~1.5 MB of base64.
+export const MAX_IMAGE_DATA_URL_CHARS = 2_000_000;
 
 const idSchema = z.string().min(1).max(64);
 
 export const createChatRequestSchema = z.object({
   prompt: z.string().min(1).max(MAX_PROMPT_CHARS),
   model: z.string().min(1).max(200),
-  screenshotToken: z.string().max(2_048).nullish(),
+  // Sketch/screenshot as a data URL, downscaled in the browser
+  // (lib/sketch-image.ts) so it stays well under this cap.
+  image: z
+    .string()
+    .max(MAX_IMAGE_DATA_URL_CHARS)
+    .regex(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/)
+    .nullish(),
 });
 
 export const completionRequestSchema = z.object({

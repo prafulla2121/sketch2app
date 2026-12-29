@@ -6,6 +6,7 @@ import { GET as ogImage } from "@/app/api/og/route";
 import { FALLBACK_MODEL } from "@/lib/constants";
 import {
   MAX_ASSISTANT_MESSAGE_CHARS,
+  MAX_IMAGE_DATA_URL_CHARS,
   MAX_PROMPT_CHARS,
   assistantMessageSchema,
   chatTitleRequestSchema,
@@ -57,7 +58,7 @@ test("follow-up and assistant messages are bounded", () => {
   );
 });
 
-test("ids and screenshot tokens are bounded", () => {
+test("ids and sketch images are bounded", () => {
   assert.equal(
     chatTitleRequestSchema.safeParse({ chatId: "a".repeat(65) }).success,
     false,
@@ -67,12 +68,15 @@ test("ids and screenshot tokens are bounded", () => {
     completionRequestSchema.safeParse({ messageId: "a".repeat(65) }).success,
     false,
   );
+  const withImage = (image: string) =>
+    createChatRequestSchema.safeParse({ prompt: "hi", model: FALLBACK_MODEL, image })
+      .success;
+  assert.equal(withImage("data:image/png;base64,iVBORw0KGgo="), true);
+  assert.equal(withImage("https://example.com/a.png"), false);
+  assert.equal(withImage("data:image/svg+xml;base64,PHN2Zz4="), false);
+  assert.equal(withImage("data:image/png;base64,<script>"), false);
   assert.equal(
-    createChatRequestSchema.safeParse({
-      prompt: "hi",
-      model: FALLBACK_MODEL,
-      screenshotToken: "a".repeat(2_049),
-    }).success,
+    withImage("data:image/png;base64," + "A".repeat(MAX_IMAGE_DATA_URL_CHARS)),
     false,
   );
 });
