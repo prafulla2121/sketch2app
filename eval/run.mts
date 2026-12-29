@@ -16,8 +16,9 @@ import { parseArgs } from "node:util";
 import { buildProductionCodingPrompt } from "../lib/prompt-config";
 import { screenshotToCodePrompt, sketchUserMessage } from "../lib/prompts";
 import { llm, maxOutputTokens } from "../lib/llm";
-import { VISION_MODEL } from "../lib/constants";
+import { MODELS, VISION_MODEL } from "../lib/constants";
 import { extractAllCodeBlocks } from "../lib/utils";
+import { chromium } from "playwright";
 import { createEvalHarnessSession } from "../scripts/benchmark/eval-runner";
 
 type Outcome =
@@ -53,14 +54,23 @@ const RESULTS_DIR = "eval/results";
 const resultFile = (model: string) =>
   path.join(RESULTS_DIR, model.replace(/[^a-z0-9.-]+/gi, "_") + ".jsonl");
 
-type Case = { id: string; kind: "prompt" | "sketch"; prompt: string; image?: string };
+type Case = {
+  id: string;
+  kind: "prompt" | "sketch";
+  prompt: string;
+  image?: string;
+};
 
 async function loadCases(): Promise<Case[]> {
-  const prompts = JSON.parse(await fs.readFile("eval/prompts.json", "utf8")) as {
+  const prompts = JSON.parse(
+    await fs.readFile("eval/prompts.json", "utf8"),
+  ) as {
     id: string;
     prompt: string;
   }[];
-  const sketches = (await fs.readdir("eval/sketches")).filter((f) => f.endsWith(".png"));
+  const sketches = (await fs.readdir("eval/sketches")).filter((f) =>
+    f.endsWith(".png"),
+  );
   return [
     ...prompts.map((p) => ({ ...p, kind: "prompt" as const })),
     ...(await Promise.all(
@@ -70,7 +80,9 @@ async function loadCases(): Promise<Case[]> {
         prompt: "Build this app from my sketch",
         image:
           "data:image/png;base64," +
-          (await fs.readFile(path.join("eval/sketches", file))).toString("base64"),
+          (await fs.readFile(path.join("eval/sketches", file))).toString(
+            "base64",
+          ),
       })),
     )),
   ];
@@ -79,7 +91,11 @@ async function loadCases(): Promise<Case[]> {
 async function generate(model: string, c: Case) {
   let userMessage = c.prompt;
   if (c.image) {
-    const vision = llm(VISION_MODEL);
+    // Gemini models read the sketch themselves; text-only models get the
+    // spec from VISION_MODEL, as in production.
+    const vision = llm(
+      MODELS.find((m) => m.value === model)?.vision ? model : VISION_MODEL,
+    );
     const spec = await vision.client.chat.completions.create({
       model: vision.model,
       temperature: 0.4,
@@ -94,7 +110,10 @@ async function generate(model: string, c: Case) {
         },
       ],
     });
-    userMessage = sketchUserMessage(c.prompt, spec.choices[0].message?.content ?? "");
+    userMessage = sketchUserMessage(
+      c.prompt,
+      spec.choices[0].message?.content ?? "",
+    );
   }
   const coder = llm(model);
   const res = await coder.client.chat.completions.create({
@@ -113,11 +132,20 @@ async function run(models: string[]) {
   const cases = (await loadCases()).filter(
     (c) => !values.only || values.only.split(",").includes(c.id),
   );
-  const session = await createEvalHarnessSession({ baseUrl: values["base-url"] });
+  const browser = await chromium.launch();
   await fs.mkdir(RESULTS_DIR, { recursive: true });
   try {
     for (const model of models) {
-      const done = new Set((await readResults(resultFile(model))).map((r) => r.caseId));
+      // Quota/provider failures are retried on the next run (free tiers reset
+      // daily); every other outcome is final.
+      const kept = (await readResults(resultFile(model))).filter(
+        (r) => r.outcome !== "provider_error",
+      );
+      await fs.writeFile(
+        resultFile(model),
+        kept.map((r) => JSON.stringify(r) + "\n").join(""),
+      );
+      const done = new Set(kept.map((r) => r.caseId));
       for (const c of cases) {
         if (done.has(c.id)) continue;
         const started = Date.now();
@@ -132,12 +160,21 @@ async function run(models: string[]) {
           if (files.length === 0) {
             result = make(model, c, "no_files", text.slice(0, 200), genMs, 0);
           } else {
+            // A fresh harness page per case, so one hung render can't leak into the next.
+            const session = await createEvalHarnessSession({
+              baseUrl: values["base-url"],
+              browser,
+            });
             try {
               const out = await session.renderFiles(files);
               result = make(
                 model,
                 c,
-                !out.build.ok ? "build_error" : !out.runtime.ok ? "runtime_error" : "pass",
+                !out.build.ok
+                  ? "build_error"
+                  : !out.runtime.ok
+                    ? "runtime_error"
+                    : "pass",
                 !out.build.ok
                   ? out.build.stderr.slice(0, 300)
                   : out.runtime.consoleErrors.join(" | ").slice(0, 300),
@@ -145,46 +182,87 @@ async function run(models: string[]) {
                 files.length,
               );
             } catch (error) {
-              result = make(model, c, "render_timeout", String(error).slice(0, 200), genMs, files.length);
+              result = make(
+                model,
+                c,
+                "render_timeout",
+                String(error).slice(0, 200),
+                genMs,
+                files.length,
+              );
+            } finally {
+              await session.close();
             }
           }
         } catch (error) {
-          result = make(model, c, "provider_error", String(error).slice(0, 300), Date.now() - started, 0);
+          result = make(
+            model,
+            c,
+            "provider_error",
+            String(error).slice(0, 300),
+            Date.now() - started,
+            0,
+          );
         }
         await fs.appendFile(resultFile(model), JSON.stringify(result) + "\n");
-        console.log(`${model}  ${c.id.padEnd(22)} ${result.outcome}  ${result.detail.slice(0, 90)}`);
+        console.log(
+          `${model}  ${c.id.padEnd(22)} ${result.outcome}  ${result.detail.slice(0, 90)}`,
+        );
         await new Promise((r) => setTimeout(r, Number(values["delay-ms"])));
       }
     }
   } finally {
-    await session.close();
+    await browser.close();
   }
 }
 
-function make(model: string, c: Case, outcome: Outcome, detail: string, genMs: number, files: number): Result {
-  return { model, caseId: c.id, kind: c.kind, outcome, detail, genMs, files, at: new Date().toISOString() };
+function make(
+  model: string,
+  c: Case,
+  outcome: Outcome,
+  detail: string,
+  genMs: number,
+  files: number,
+): Result {
+  return {
+    model,
+    caseId: c.id,
+    kind: c.kind,
+    outcome,
+    detail,
+    genMs,
+    files,
+    at: new Date().toISOString(),
+  };
 }
 
 async function readResults(file: string): Promise<Result[]> {
   const text = await fs.readFile(file, "utf8").catch(() => "");
-  return text.split("\n").filter(Boolean).map((l) => JSON.parse(l));
+  return text
+    .split("\n")
+    .filter(Boolean)
+    .map((l) => JSON.parse(l));
 }
 
-const pct = (n: number, d: number) => (d ? `${((100 * n) / d).toFixed(0)}%` : "–");
+const pct = (n: number, d: number) =>
+  d ? `${((100 * n) / d).toFixed(0)}%` : "–";
 
 async function report() {
-  const files = (await fs.readdir(RESULTS_DIR).catch(() => [] as string[])).filter((f) =>
-    f.endsWith(".jsonl"),
-  );
+  const files = (
+    await fs.readdir(RESULTS_DIR).catch(() => [] as string[])
+  ).filter((f) => f.endsWith(".jsonl"));
   const rows: string[] = [];
   for (const f of files) {
     const rs = await readResults(path.join(RESULTS_DIR, f));
     if (!rs.length) continue;
     const answered = rs.filter((r) => r.outcome !== "provider_error");
-    const count = (list: Result[], o: Outcome) => list.filter((r) => r.outcome === o).length;
+    const count = (list: Result[], o: Outcome) =>
+      list.filter((r) => r.outcome === o).length;
     const prompts = rs.filter((r) => r.kind === "prompt");
     const sketches = rs.filter((r) => r.kind === "sketch");
-    const medianMs = answered.map((r) => r.genMs).sort((a, b) => a - b)[Math.floor(answered.length / 2)];
+    const medianMs = answered.map((r) => r.genMs).sort((a, b) => a - b)[
+      Math.floor(answered.length / 2)
+    ];
     rows.push(
       `| \`${rs[0].model}\` | ${rs.length} | **${pct(count(rs, "pass"), rs.length)}** | ${pct(count(answered, "pass"), answered.length)} | ${pct(count(prompts, "pass"), prompts.length)} | ${pct(count(sketches, "pass"), sketches.length)} | ${count(rs, "build_error")} / ${count(rs, "runtime_error")} / ${count(rs, "no_files")} / ${count(rs, "render_timeout")} | ${count(rs, "provider_error")} | ${medianMs ? (medianMs / 1000).toFixed(1) + "s" : "–"} |`,
     );
@@ -199,7 +277,8 @@ async function report() {
 }
 
 if (!values["report-only"]) {
-  if (!values.models) throw new Error("Pass --models a,b (ids from lib/constants.ts)");
+  if (!values.models)
+    throw new Error("Pass --models a,b (ids from lib/constants.ts)");
   await run(values.models.split(","));
 }
 await report();

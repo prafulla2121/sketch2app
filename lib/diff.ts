@@ -22,8 +22,9 @@ export function diffLines(before: string, after: string): DiffLine[] {
     ];
   }
 
-  const lcs = Array.from({ length: a.length + 1 }, () =>
-    new Uint32Array(b.length + 1),
+  const lcs = Array.from(
+    { length: a.length + 1 },
+    () => new Uint32Array(b.length + 1),
   );
   for (let i = a.length - 1; i >= 0; i--) {
     for (let j = b.length - 1; j >= 0; j--) {

@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
 import { screenshotToCodePrompt, sketchUserMessage } from "@/lib/prompts";
 import { buildProductionCodingPrompt } from "@/lib/prompt-config";
-import { resolveModel, VISION_MODEL } from "@/lib/constants";
-import { hasProviderKey, llm } from "@/lib/llm";
+import { MODELS, resolveModel, VISION_MODEL } from "@/lib/constants";
+import { hasProviderKey, withFallback } from "@/lib/llm";
 import { createLocalChatTitle } from "@/lib/chat-title";
 import {
   flushBraintrust,
@@ -42,28 +42,34 @@ export async function POST(request: NextRequest) {
         try {
           const describeScreenshot = async (span?: Span) => {
             const startedAt = performance.now();
-            const screenshotModel = VISION_MODEL;
-            const { client, model: visionModel } = llm(screenshotModel);
-
-            const screenshotResponse = await client.chat.completions.create({
-              model: visionModel,
-              temperature: 0.4,
-              max_tokens: 1500,
-              messages: [
-                {
-                  role: "user",
-                  content: [
-                    { type: "text", text: screenshotToCodePrompt },
+            const vision = await withFallback(
+              [
+                VISION_MODEL,
+                ...MODELS.filter((m) => m.vision).map((m) => m.value),
+              ],
+              ({ client, model: visionModel }) =>
+                client.chat.completions.create({
+                  model: visionModel,
+                  temperature: 0.4,
+                  max_tokens: 1500,
+                  messages: [
                     {
-                      type: "image_url",
-                      image_url: {
-                        url: image,
-                      },
+                      role: "user",
+                      content: [
+                        { type: "text", text: screenshotToCodePrompt },
+                        {
+                          type: "image_url",
+                          image_url: {
+                            url: image,
+                          },
+                        },
+                      ],
                     },
                   ],
-                },
-              ],
-            });
+                }),
+            );
+            const screenshotModel = vision.modelId;
+            const screenshotResponse = vision.result;
 
             const description = screenshotResponse.choices[0].message?.content;
             const usage = screenshotResponse.usage ?? undefined;

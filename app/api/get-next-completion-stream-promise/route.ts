@@ -1,6 +1,7 @@
 import { z } from "zod";
-import { FALLBACK_MODEL, resolveModel } from "@/lib/constants";
-import { llm, maxOutputTokens } from "@/lib/llm";
+import { FALLBACK_MODEL, MODELS, resolveModel } from "@/lib/constants";
+import { maxOutputTokens, parseModelId, withFallback } from "@/lib/llm";
+import { ChatCompletionStream } from "openai/lib/ChatCompletionStream";
 import {
   GENERATION_DEADLINE_MS,
   superviseCompletionStream,
@@ -189,7 +190,7 @@ export async function POST(req: Request) {
     );
   }
   const resolvedModel = storedModel ?? FALLBACK_MODEL;
-  const { client, model: providerModel, provider } = llm(resolvedModel);
+  const { provider } = parseModelId(resolvedModel);
   const temperature = 0.4;
   const maxTokens = maxOutputTokens(provider);
   const inputMessages = messages.map((m) => ({
@@ -227,17 +228,28 @@ export async function POST(req: Request) {
     },
   });
 
-  let stream: ReturnType<typeof client.chat.completions.stream>;
+  let stream: ChatCompletionStream;
   try {
-    stream = client.chat.completions.stream(
-      {
-        model: providerModel,
-        messages: inputMessages,
-        temperature,
-        max_tokens: maxTokens,
+    // Starts the request with the chat's model, falling back to the other
+    // configured models on quota errors (see withFallback).
+    const started = await withFallback(
+      [resolvedModel, ...MODELS.filter((m) => !m.hidden).map((m) => m.value)],
+      async ({ client, model, provider }) => {
+        const raw = await client.chat.completions.create(
+          {
+            model,
+            messages: inputMessages,
+            temperature,
+            max_tokens: maxOutputTokens(provider),
+            stream: true,
+          },
+          { signal: req.signal },
+        );
+        return ChatCompletionStream.fromReadableStream(raw.toReadableStream());
       },
-      { signal: req.signal },
     );
+    stream = started.result;
+    span?.log({ metadata: { servedBy: started.modelId } });
   } catch (error) {
     span?.log({
       error: serializeBraintrustError(error),
@@ -249,7 +261,13 @@ export async function POST(req: Request) {
     span?.end();
     await flushBraintrustSpan(span);
     console.error("Failed to start generation:", error);
-    return new Response("Generation failed", { status: 502 });
+    const status = (error as { status?: number }).status;
+    return new Response(
+      status === 429
+        ? "Today's free model quota is used up. Please try again tomorrow."
+        : "Generation failed",
+      { status: status === 429 ? 429 : 502 },
+    );
   }
 
   stream.on("content", (delta) => {
@@ -272,7 +290,9 @@ export async function POST(req: Request) {
   })
     .then(async (finalText) => {
       const usage = await stream.totalUsage().catch(() => undefined);
-      const completion = await stream.finalChatCompletion().catch(() => undefined);
+      const completion = await stream
+        .finalChatCompletion()
+        .catch(() => undefined);
       const finishReason = completion?.choices?.[0]?.finish_reason ?? null;
       span?.log({
         output: finalText,

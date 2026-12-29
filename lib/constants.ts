@@ -31,21 +31,36 @@ export type ModelOption = {
   hidden?: boolean;
   // Optional muted hint shown next to the label in the picker.
   note?: string;
+  // Accepts images (used as fallbacks for the sketch-to-spec step).
+  vision?: boolean;
 };
 
 // The first visible entry is the default model. A provider only shows up in
 // the picker when its API key is set (see hasProviderKey in lib/llm.ts).
 export const MODELS: ModelOption[] = [
-  { label: "Gemini 2.5 Flash", value: FALLBACK_MODEL, note: "Google" },
+  {
+    label: "Gemini 2.5 Flash",
+    value: FALLBACK_MODEL,
+    note: "Google",
+    vision: true,
+  },
   {
     label: "Gemini 3.1 Flash Lite",
     value: "gemini:gemini-3.1-flash-lite",
     note: "Google · fast",
+    vision: true,
+  },
+  {
+    label: "Gemini 3.5 Flash Lite",
+    value: "gemini:gemini-3.5-flash-lite",
+    note: "Google · fast",
+    vision: true,
   },
   {
     label: "Gemini 2.5 Flash Lite",
     value: "gemini:gemini-2.5-flash-lite",
     note: "Google · fast",
+    vision: true,
   },
   {
     label: "Llama 3.3 70B",

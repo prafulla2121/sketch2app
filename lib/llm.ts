@@ -56,3 +56,24 @@ export function hasProviderKey(modelId: string): boolean {
   if (process.env.LLM_BASE_URL) return true;
   return Boolean(process.env[PROVIDERS[parseModelId(modelId).provider].keyEnv]);
 }
+
+// Gemini's free tier allows only ~20 requests/day per model, so when a model
+// is out of quota (429) or overloaded (503) the call moves on to the next
+// configured model. Any other error is thrown straight away.
+export async function withFallback<T>(
+  modelIds: string[],
+  call: (target: ReturnType<typeof llm> & { modelId: string }) => Promise<T>,
+): Promise<{ modelId: string; result: T }> {
+  const chain = [...new Set(modelIds)].filter(hasProviderKey);
+  let lastError: unknown = new Error("No model with a configured API key");
+  for (const modelId of chain) {
+    try {
+      return { modelId, result: await call({ ...llm(modelId), modelId }) };
+    } catch (error) {
+      lastError = error;
+      const status = (error as { status?: number }).status;
+      if (status !== 429 && status !== 503) break;
+    }
+  }
+  throw lastError;
+}

@@ -28,7 +28,7 @@ export function showRateLimitToast() {
   toast({
     title: "Slow down a little",
     description:
-      "You've hit the request limit. Please wait a few minutes and try again.",
+      "You've hit the request limit, or today's free model quota is used up. Please try again later.",
     variant: "destructive",
   });
 }
