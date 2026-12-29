@@ -23,6 +23,7 @@ import type { Chat, Message } from "./page";
 import { Share } from "./share";
 import { StickToBottom } from "use-stick-to-bottom";
 import JSZip from "jszip";
+import VersionHistory from "@/components/version-history";
 import dynamic from "next/dynamic";
 
 const CodeRunner = dynamic(() => import("@/components/code-runner"), {
@@ -53,7 +54,7 @@ export default function CodeViewer({
   message?: Message;
   onMessageChange: (v: Message) => void;
   activeTab: string;
-  onTabChange: (v: "code" | "preview") => void;
+  onTabChange: (v: "code" | "preview" | "history") => void;
   onClose: () => void;
   onRequestFix: (e: string) => void;
   onRestore: (
@@ -348,6 +349,14 @@ export default function CodeViewer({
           >
             Preview
           </button>
+          <button
+            onClick={() => onTabChange("history")}
+            data-active={activeTab === "history" ? true : undefined}
+            disabled={disabledControls}
+            className="inline-flex h-7 w-16 items-center justify-center rounded text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50 data-[active]:bg-blue-500 data-[active]:text-white"
+          >
+            History
+          </button>
         </div>
       </div>
 
@@ -380,6 +389,34 @@ export default function CodeViewer({
             </StickToBottom.Content>
           </StickToBottom>
         </div>
+        {activeTab === "history" && !disabledControls && (
+          <VersionHistory
+            versions={allAssistantMessages.map((m, i) => ({
+              id: m.id,
+              number: (chat.assistantMessagesCountBefore || 0) + i + 1,
+              createdAt: new Date(m.createdAt),
+              files: getFilesFromMessage(m),
+            }))}
+            activeId={message?.id}
+            onPreview={(id) => {
+              const target = allAssistantMessages.find((m) => m.id === id);
+              if (!target) return;
+              onMessageChange(target);
+              onTabChange("preview");
+            }}
+            onRestore={(id) => {
+              const index = allAssistantMessages.findIndex((m) => m.id === id);
+              if (index === -1) return;
+              const countBefore = chat.assistantMessagesCountBefore || 0;
+              onRestore(
+                allAssistantMessages[index],
+                countBefore + index + 1,
+                countBefore + allAssistantMessages.length + 1,
+              );
+              onTabChange("preview");
+            }}
+          />
+        )}
         {files.length > 0 && (
           // Mounted as soon as files exist — even while streaming on the Code
           // tab — so the preview pre-warms in the background (bundle, vendor
