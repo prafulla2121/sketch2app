@@ -1,0 +1,109 @@
+<!doctype html>
+<!-- Draws the 5 eval sketches (hand-drawn style wireframes, made for this repo).
+     eval/make-sketches.mts opens this page and screenshots each canvas. -->
+<html>
+<head>
+<meta charset="utf-8" />
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet" />
+<script src="https://unpkg.com/roughjs@4.6.6/bundled/rough.js"></script>
+<style>
+  body { margin: 0; background: #fff; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c" width="900" height="650"></canvas>
+<script>
+const W = 900, H = 650;
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+const rc = rough.canvas(canvas);
+const pen = { stroke: "#2b2b2b", strokeWidth: 2, roughness: 1.6, bowing: 1.4 };
+const box = (x, y, w, h, o = {}) => rc.rectangle(x, y, w, h, { ...pen, ...o });
+const line = (x1, y1, x2, y2) => rc.line(x1, y1, x2, y2, pen);
+const circle = (x, y, d, o = {}) => rc.circle(x, y, d, { ...pen, ...o });
+const text = (t, x, y, size = 30) => {
+  ctx.font = `700 ${size}px Caveat`;
+  ctx.fillStyle = "#2b2b2b";
+  ctx.fillText(t, x, y);
+};
+const scribble = (x, y, w) => rc.curve(
+  Array.from({ length: 8 }, (_, i) => [x + (w / 7) * i, y + (i % 2 ? -4 : 4)]),
+  { ...pen, strokeWidth: 1.5 },
+);
+const imageBox = (x, y, w, h) => { box(x, y, w, h); line(x, y, x + w, y + h); line(x + w, y, x, y + h); };
+const clear = () => { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H); };
+
+const sketches = {
+  "login": () => {
+    box(250, 60, 400, 530);
+    circle(450, 130, 70);
+    text("Welcome back", 360, 210, 38);
+    text("email", 290, 260, 24); box(290, 270, 320, 50);
+    text("password", 290, 355, 24); box(290, 365, 320, 50);
+    box(290, 440, 320, 56, { fill: "#2b2b2b", fillStyle: "hachure", hachureGap: 6 });
+    text("LOG IN", 405, 477, 30);
+    text("forgot password?   sign up", 320, 545, 24);
+  },
+  "todo": () => {
+    text("My Tasks", 60, 70, 48);
+    box(60, 100, 620, 56); text("add a task...", 80, 137, 26);
+    box(700, 100, 140, 56); text("+ Add", 735, 138, 30);
+    text("All   Active   Done", 60, 205, 28); line(60, 212, 95, 212);
+    for (let i = 0; i < 4; i++) {
+      const y = 240 + i * 85;
+      box(60, y, 780, 65);
+      box(80, y + 18, 28, 28);
+      if (i === 1) { line(84, y + 30, 94, y + 42); line(94, y + 42, 106, y + 16); }
+      scribble(130, y + 33, 380);
+      text("✎", 720, y + 42, 30); text("🗑", 775, y + 42, 28);
+    }
+    text("3 left", 60, 610, 26);
+  },
+  "pricing": () => {
+    text("Simple pricing", 320, 70, 50);
+    text("monthly  ( o  )  yearly", 330, 115, 26);
+    const tiers = [["Free", "$0"], ["Pro", "$12"], ["Team", "$40"]];
+    tiers.forEach(([name, price], i) => {
+      const x = 60 + i * 270, y = i === 1 ? 140 : 160, h = i === 1 ? 470 : 430;
+      box(x, y, 240, h, i === 1 ? { strokeWidth: 4 } : {});
+      if (i === 1) text("most popular", x + 60, y - 8, 22);
+      text(name, x + 20, y + 50, 36);
+      text(price + " /mo", x + 20, y + 105, 44);
+      for (let k = 0; k < 4; k++) { text("✓", x + 20, y + 165 + k * 45, 28); scribble(x + 55, y + 157 + k * 45, 150); }
+      box(x + 20, y + h - 80, 200, 52); text("Choose", x + 85, y + h - 45, 28);
+    });
+  },
+  "weather": () => {
+    box(60, 40, 520, 56); text("search city...", 80, 77, 28); circle(550, 68, 30);
+    box(60, 130, 780, 230);
+    circle(190, 245, 130); for (let a = 0; a < 8; a++) { const r = a * Math.PI / 4; line(190 + Math.cos(r) * 75, 245 + Math.sin(r) * 75, 190 + Math.cos(r) * 100, 245 + Math.sin(r) * 100); }
+    text("Pune", 330, 200, 40); text("31°", 330, 290, 90); text("sunny, humidity 40%", 330, 335, 26);
+    ["Mon", "Tue", "Wed", "Thu", "Fri"].forEach((d, i) => {
+      const x = 60 + i * 160; box(x, 400, 140, 190);
+      text(d, x + 45, 440, 30); circle(x + 70, 495, 50); text(`${28 + i}°`, x + 45, 570, 32);
+    });
+  },
+  "dashboard": () => {
+    box(20, 20, 170, 610); text("Acme", 50, 70, 38);
+    ["Home", "Orders", "Users", "Settings"].forEach((t, i) => text(t, 50, 140 + i * 55, 28));
+    ["Revenue", "Orders", "Users"].forEach((t, i) => {
+      const x = 215 + i * 225; box(x, 20, 205, 120); text(t, x + 15, 60, 26); text(["$12k", "320", "1.2k"][i], x + 15, 115, 44);
+    });
+    box(215, 165, 655, 230); text("signups this week", 235, 200, 24);
+    rc.linearPath([[245, 370], [330, 330], [420, 345], [510, 280], [600, 300], [690, 240], [840, 220]], { ...pen, strokeWidth: 3 });
+    box(215, 420, 655, 210);
+    text("order    customer    amount", 235, 455, 26); line(215, 470, 870, 470);
+    for (let r = 0; r < 3; r++) { scribble(235, 510 + r * 40, 90); scribble(380, 510 + r * 40, 150); scribble(620, 510 + r * 40, 70); }
+  },
+};
+
+window.drawSketch = async (name) => {
+  await document.fonts.load("700 30px Caveat");
+  clear();
+  sketches[name]();
+};
+window.sketchNames = Object.keys(sketches);
+</script>
+</body>
+</html>

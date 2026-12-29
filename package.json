@@ -13,8 +13,8 @@
     "test:e2e:braintrust": "tsx scripts/e2e/verify-braintrust-trace.ts",
     "generate:baseui-preview": "tsx scripts/preview/generate-baseui-files.ts",
     "generate:baseui-vendor": "tsx scripts/preview/generate-baseui-vendor.ts",
-    "eval": "tsx eval/run.ts",
-    "eval:sketches": "tsx eval/make-sketches.ts",
+    "eval": "tsx eval/run.mts",
+    "eval:sketches": "tsx eval/make-sketches.mts",
     "mock-llm": "tsx scripts/mock-llm.ts"
   },
   "dependencies": {
