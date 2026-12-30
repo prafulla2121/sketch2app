@@ -30,7 +30,7 @@ local `.env.local` afterwards if you had one.
 
 | Limit | Where | What the app does |
 |---|---|---|
-| ~20 requests/day per Gemini model on the free tier (varies by model) | Google AI Studio | Generation and sketch reading fall back to the next configured model on 429/503; when all are spent, the user sees "today's free model quota is used up". |
+| Daily request cap per Gemini model on the free tier (20/day on some models) | Google AI Studio | Generation and sketch reading fall back to the next configured model on 429/503; when all are spent, the user sees "today's free model quota is used up". |
 | 40 generations / day / IP, 5 / minute | `lib/rate-limit-config.ts` (stored in Postgres) | Returns 429 with a toast. Keeps one visitor from spending the shared quota. |
 | 300 s function duration | Vercel Hobby | Generations are cut at 270 s; completed files are kept. |
 | 0.5 GB storage | Neon free | Chats are text only (sketches are not stored). |

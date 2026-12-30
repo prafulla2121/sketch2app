@@ -1,0 +1,35 @@
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"sketch-dashboard","kind":"sketch","outcome":"pass","detail":"","genMs":26010,"files":9,"at":"2026-12-29T20:48:15.013Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"sketch-login","kind":"sketch","outcome":"pass","detail":"","genMs":25213,"files":6,"at":"2026-12-29T20:48:17.834Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"sketch-pricing","kind":"sketch","outcome":"pass","detail":"","genMs":11909,"files":7,"at":"2026-12-29T20:48:20.673Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"sketch-todo","kind":"sketch","outcome":"pass","detail":"","genMs":18168,"files":8,"at":"2026-12-29T20:48:23.820Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"sketch-weather","kind":"sketch","outcome":"pass","detail":"","genMs":19158,"files":6,"at":"2026-12-29T20:48:26.207Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"counter","kind":"prompt","outcome":"pass","detail":"","genMs":17146,"files":6,"at":"2026-12-29T20:48:28.526Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"todo","kind":"prompt","outcome":"pass","detail":"","genMs":22598,"files":6,"at":"2026-12-29T20:48:31.457Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"pomodoro","kind":"prompt","outcome":"pass","detail":"","genMs":21176,"files":7,"at":"2026-12-29T20:48:34.195Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"calculator","kind":"prompt","outcome":"build_error","detail":"App.tsx:15:36: Syntax error \"s\"","genMs":18567,"files":5,"at":"2026-12-29T20:48:36.283Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"tip-split","kind":"prompt","outcome":"pass","detail":"","genMs":18450,"files":5,"at":"2026-12-29T20:48:39.632Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"bmi","kind":"prompt","outcome":"pass","detail":"","genMs":21570,"files":9,"at":"2026-12-29T20:48:42.436Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"unit-converter","kind":"prompt","outcome":"pass","detail":"","genMs":19420,"files":8,"at":"2026-12-29T20:48:45.250Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"expense","kind":"prompt","outcome":"pass","detail":"","genMs":21625,"files":8,"at":"2026-12-29T20:48:48.336Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"habit","kind":"prompt","outcome":"build_error","detail":"App.tsx:2:7: No matching export in \"vfs:types.ts\" for import \"default\"","genMs":4855,"files":1,"at":"2026-12-29T20:48:50.392Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"notes","kind":"prompt","outcome":"pass","detail":"","genMs":16906,"files":5,"at":"2026-12-29T20:48:53.113Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"kanban","kind":"prompt","outcome":"pass","detail":"","genMs":15845,"files":6,"at":"2026-12-29T20:48:55.683Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"quiz","kind":"prompt","outcome":"build_error","detail":"App.tsx:2:7: No matching export in \"vfs:types.ts\" for import \"default\"","genMs":957,"files":1,"at":"2026-12-29T20:48:57.204Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"flashcards","kind":"prompt","outcome":"pass","detail":"","genMs":24388,"files":7,"at":"2026-12-29T20:48:59.508Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"weather-ui","kind":"prompt","outcome":"pass","detail":"","genMs":21347,"files":8,"at":"2026-12-29T20:49:02.229Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"landing-saas","kind":"prompt","outcome":"pass","detail":"","genMs":24024,"files":9,"at":"2026-12-29T20:49:05.298Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"portfolio","kind":"prompt","outcome":"runtime_error","detail":"SyntaxError: The requested module 'lucide-react' does not provide an export named 'Github'","genMs":36088,"files":12,"at":"2026-12-29T20:49:07.759Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"recipe","kind":"prompt","outcome":"pass","detail":"","genMs":22335,"files":7,"at":"2026-12-29T20:49:10.461Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"pricing-toggle","kind":"prompt","outcome":"pass","detail":"","genMs":18603,"files":7,"at":"2026-12-29T20:49:13.129Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"chat-ui","kind":"prompt","outcome":"build_error","detail":"App.tsx:2:7: No matching export in \"vfs:types.ts\" for import \"default\"","genMs":1269,"files":1,"at":"2026-12-29T20:49:15.073Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"music-player","kind":"prompt","outcome":"pass","detail":"","genMs":21457,"files":6,"at":"2026-12-29T20:49:17.988Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"color-palette","kind":"prompt","outcome":"build_error","detail":"App.tsx:2:7: No matching export in \"vfs:types.ts\" for import \"default\"","genMs":5267,"files":1,"at":"2026-12-29T20:49:19.988Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"password-gen","kind":"prompt","outcome":"pass","detail":"","genMs":17245,"files":7,"at":"2026-12-29T20:49:22.687Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"tic-tac-toe","kind":"prompt","outcome":"build_error","detail":"main.tsx:3:7: No matching export in \"vfs:App.tsx\" for import \"default\"","genMs":14606,"files":6,"at":"2026-12-29T20:49:24.343Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"memory-game","kind":"prompt","outcome":"build_error","detail":"App.tsx:2:7: No matching export in \"vfs:types/game.ts\" for import \"default\"","genMs":1211,"files":1,"at":"2026-12-29T20:49:25.765Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"stopwatch","kind":"prompt","outcome":"pass","detail":"","genMs":17361,"files":7,"at":"2026-12-29T20:49:28.041Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"invoice","kind":"prompt","outcome":"pass","detail":"","genMs":21435,"files":6,"at":"2026-12-29T20:49:30.729Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"dashboard","kind":"prompt","outcome":"build_error","detail":"main.tsx:3:7: No matching export in \"vfs:App.tsx\" for import \"default\"","genMs":18396,"files":7,"at":"2026-12-29T20:49:32.583Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"booking","kind":"prompt","outcome":"build_error","detail":"components/BookingForm.tsx:238:20: Expected \")\" but found \":\"","genMs":18499,"files":6,"at":"2026-12-29T20:49:34.510Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"markdown","kind":"prompt","outcome":"build_error","detail":"App.tsx:2:7: No matching export in \"vfs:types/markdown.ts\" for import \"default\"","genMs":8532,"files":1,"at":"2026-12-29T20:49:36.359Z"}
+{"model":"gemini:gemini-3.5-flash-lite","caseId":"reading-list","kind":"prompt","outcome":"pass","detail":"","genMs":22912,"files":6,"at":"2026-12-29T20:49:39.108Z"}

@@ -17,7 +17,11 @@ import {
   getClientIp,
   hasClaim,
 } from "@/lib/server-rate-limit";
-import { extractAllCodeBlocks, getFilesFromMessage } from "@/lib/utils";
+import {
+  extractAllCodeBlocks,
+  getFilesFromMessage,
+  restoreStrippedFences,
+} from "@/lib/utils";
 
 // There are no user accounts, so chat ownership cannot be checked: anyone with
 // a chat id can append to it. These actions only bound what can be written.
@@ -80,14 +84,16 @@ export async function saveAssistantMessage(
       fileMap.set(file.path, file);
     }
   }
-  for (const file of extractAllCodeBlocks(input.data.text)) {
+  // Store the reply with fences restored so the chat log shows files, not raw code.
+  const reply = restoreStrippedFences(input.data.text);
+  for (const file of extractAllCodeBlocks(reply)) {
     fileMap.set(file.path, file);
   }
 
   const newMessage = await prisma.message.create({
     data: {
       role: "assistant",
-      content: input.data.text,
+      content: reply,
       files: Array.from(fileMap.values()),
       position: lastMessage.position + 1,
       chatId: input.data.chatId,

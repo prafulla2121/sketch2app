@@ -1,0 +1,35 @@
+{"model":"gemini:gemini-2.5-flash","caseId":"sketch-dashboard","kind":"sketch","outcome":"pass","detail":"","genMs":20991,"files":8,"at":"2026-12-29T20:45:22.490Z"}
+{"model":"gemini:gemini-2.5-flash","caseId":"sketch-login","kind":"sketch","outcome":"pass","detail":"","genMs":24215,"files":6,"at":"2026-12-29T20:45:24.922Z"}
+{"model":"gemini:gemini-2.5-flash","caseId":"sketch-pricing","kind":"sketch","outcome":"pass","detail":"","genMs":24160,"files":6,"at":"2026-12-29T20:45:28.309Z"}
+{"model":"gemini:gemini-2.5-flash","caseId":"sketch-todo","kind":"sketch","outcome":"pass","detail":"","genMs":21210,"files":7,"at":"2026-12-29T20:45:31.062Z"}
+{"model":"gemini:gemini-2.5-flash","caseId":"sketch-weather","kind":"sketch","outcome":"pass","detail":"","genMs":19489,"files":7,"at":"2026-12-29T20:45:33.839Z"}
+{"model":"gemini:gemini-2.5-flash","caseId":"counter","kind":"prompt","outcome":"build_error","detail":"App.tsx:35:36: Syntax error \"s\"","genMs":14716,"files":5,"at":"2026-12-29T20:45:35.803Z"}
+{"model":"gemini:gemini-2.5-flash","caseId":"todo","kind":"prompt","outcome":"pass","detail":"","genMs":20096,"files":6,"at":"2026-12-29T20:45:38.513Z"}
+{"model":"gemini:gemini-2.5-flash","caseId":"pomodoro","kind":"prompt","outcome":"pass","detail":"","genMs":24531,"files":8,"at":"2026-12-29T20:45:41.118Z"}
+{"model":"gemini:gemini-2.5-flash","caseId":"calculator","kind":"prompt","outcome":"pass","detail":"","genMs":18845,"files":5,"at":"2026-12-29T20:45:43.778Z"}
+{"model":"gemini:gemini-2.5-flash","caseId":"tip-split","kind":"prompt","outcome":"pass","detail":"","genMs":24107,"files":5,"at":"2026-12-29T20:45:46.921Z"}
+{"model":"gemini:gemini-2.5-flash","caseId":"bmi","kind":"prompt","outcome":"pass","detail":"","genMs":31508,"files":6,"at":"2026-12-29T20:45:49.669Z"}
+{"model":"gemini:gemini-2.5-flash","caseId":"unit-converter","kind":"prompt","outcome":"pass","detail":"","genMs":19040,"files":7,"at":"2026-12-29T20:45:52.364Z"}
+{"model":"gemini:gemini-2.5-flash","caseId":"expense","kind":"prompt","outcome":"build_error","detail":"App.tsx:3:23: Cannot resolve \"@/components/Header\" from \"App.tsx\"\n\nApp.tsx:5:29: Cannot resolve \"@/components/ExpenseStats\" from \"App.tsx\"\n\nApp.tsx:7:28: Cannot resolve \"@/components/ExpenseList\" from \"App.tsx\"","genMs":21313,"files":4,"at":"2026-12-29T20:45:54.190Z"}
+{"model":"gemini:gemini-2.5-flash","caseId":"habit","kind":"prompt","outcome":"pass","detail":"","genMs":20539,"files":6,"at":"2026-12-29T20:45:56.408Z"}
+{"model":"gemini:gemini-2.5-flash","caseId":"notes","kind":"prompt","outcome":"pass","detail":"","genMs":17032,"files":4,"at":"2026-12-29T20:45:58.629Z"}
+{"model":"gemini:gemini-2.5-flash","caseId":"kanban","kind":"prompt","outcome":"build_error","detail":"App.tsx:3:29: Cannot resolve \"@/components/kanbanColumn\" from \"App.tsx\"\n\nApp.tsx:4:26: Cannot resolve \"@/components/cardModal\" from \"App.tsx\"","genMs":19524,"files":5,"at":"2026-12-29T20:46:00.451Z"}
+{"model":"gemini:gemini-2.5-flash","caseId":"quiz","kind":"prompt","outcome":"build_error","detail":"App.tsx:2:7: No matching export in \"vfs:types/quiz.ts\" for import \"default\"","genMs":6501,"files":1,"at":"2026-12-29T20:46:02.270Z"}
+{"model":"gemini:gemini-2.5-flash","caseId":"flashcards","kind":"prompt","outcome":"pass","detail":"","genMs":20468,"files":6,"at":"2026-12-29T20:46:04.867Z"}
+{"model":"gemini:gemini-2.5-flash","caseId":"weather-ui","kind":"prompt","outcome":"pass","detail":"","genMs":21913,"files":5,"at":"2026-12-29T20:46:07.568Z"}
+{"model":"gemini:gemini-2.5-flash","caseId":"landing-saas","kind":"prompt","outcome":"runtime_error","detail":"SyntaxError: The requested module 'lucide-react' does not provide an export named 'Github'","genMs":35933,"files":10,"at":"2026-12-29T20:46:10.068Z"}
+{"model":"gemini:gemini-2.5-flash","caseId":"portfolio","kind":"prompt","outcome":"runtime_error","detail":"SyntaxError: The requested module 'lucide-react' does not provide an export named 'Github'","genMs":32153,"files":10,"at":"2026-12-29T20:46:12.612Z"}
+{"model":"gemini:gemini-2.5-flash","caseId":"recipe","kind":"prompt","outcome":"build_error","detail":"main.tsx:3:7: No matching export in \"vfs:App.tsx\" for import \"default\"","genMs":26720,"files":9,"at":"2026-12-29T20:46:14.474Z"}
+{"model":"gemini:gemini-2.5-flash","caseId":"pricing-toggle","kind":"prompt","outcome":"pass","detail":"","genMs":15215,"files":9,"at":"2026-12-29T20:46:17.537Z"}
+{"model":"gemini:gemini-2.5-flash","caseId":"chat-ui","kind":"prompt","outcome":"pass","detail":"","genMs":22999,"files":7,"at":"2026-12-29T20:46:20.460Z"}
+{"model":"gemini:gemini-2.5-flash","caseId":"music-player","kind":"prompt","outcome":"pass","detail":"","genMs":26309,"files":7,"at":"2026-12-29T20:46:23.193Z"}
+{"model":"gemini:gemini-2.5-flash","caseId":"color-palette","kind":"prompt","outcome":"build_error","detail":"App.tsx:2:7: No matching export in \"vfs:types/palette.ts\" for import \"default\"","genMs":17486,"files":1,"at":"2026-12-29T20:46:24.836Z"}
+{"model":"gemini:gemini-2.5-flash","caseId":"password-gen","kind":"prompt","outcome":"pass","detail":"","genMs":22436,"files":8,"at":"2026-12-29T20:46:27.314Z"}
+{"model":"gemini:gemini-2.5-flash","caseId":"tic-tac-toe","kind":"prompt","outcome":"pass","detail":"","genMs":15306,"files":7,"at":"2026-12-29T20:46:29.535Z"}
+{"model":"gemini:gemini-2.5-flash","caseId":"memory-game","kind":"prompt","outcome":"pass","detail":"","genMs":23216,"files":5,"at":"2026-12-29T20:46:32.252Z"}
+{"model":"gemini:gemini-2.5-flash","caseId":"stopwatch","kind":"prompt","outcome":"build_error","detail":"App.tsx:2:7: No matching export in \"vfs:types.ts\" for import \"default\"","genMs":1548,"files":1,"at":"2026-12-29T20:46:34.250Z"}
+{"model":"gemini:gemini-2.5-flash","caseId":"invoice","kind":"prompt","outcome":"pass","detail":"","genMs":24469,"files":8,"at":"2026-12-29T20:46:36.860Z"}
+{"model":"gemini:gemini-2.5-flash","caseId":"dashboard","kind":"prompt","outcome":"build_error","detail":"App.tsx:2:7: No matching export in \"vfs:types/dashboard.ts\" for import \"default\"","genMs":5290,"files":1,"at":"2026-12-29T20:46:38.714Z"}
+{"model":"gemini:gemini-2.5-flash","caseId":"booking","kind":"prompt","outcome":"pass","detail":"","genMs":26857,"files":7,"at":"2026-12-29T20:46:41.361Z"}
+{"model":"gemini:gemini-2.5-flash","caseId":"markdown","kind":"prompt","outcome":"build_error","detail":"main.tsx:3:7: No matching export in \"vfs:App.tsx\" for import \"default\"","genMs":29049,"files":7,"at":"2026-12-29T20:46:43.349Z"}
+{"model":"gemini:gemini-2.5-flash","caseId":"reading-list","kind":"prompt","outcome":"pass","detail":"","genMs":16637,"files":6,"at":"2026-12-29T20:46:45.912Z"}

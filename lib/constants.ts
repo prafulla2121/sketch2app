@@ -1,7 +1,8 @@
 // Free-tier models only. Ids are "<provider>:<model>" (see lib/llm.ts).
-export const FALLBACK_MODEL = "gemini:gemini-2.5-flash";
+// Default: highest build/render pass rate and fastest in our eval (README).
+export const FALLBACK_MODEL = "gemini:gemini-3.1-flash-lite";
 // Vision model that turns an uploaded sketch/screenshot into a written spec.
-export const VISION_MODEL = "gemini:gemini-2.5-flash";
+export const VISION_MODEL = "gemini:gemini-3.1-flash-lite";
 // Cheap fast model for 3-5 word chat titles.
 export const TITLE_MODEL = "gemini:gemini-2.5-flash-lite";
 export const PLANNING_MODEL = FALLBACK_MODEL;
@@ -39,27 +40,27 @@ export type ModelOption = {
 // the picker when its API key is set (see hasProviderKey in lib/llm.ts).
 export const MODELS: ModelOption[] = [
   {
-    label: "Gemini 2.5 Flash",
+    label: "Gemini 3.1 Flash Lite",
     value: FALLBACK_MODEL,
-    note: "Google",
+    note: "Google · fast",
     vision: true,
   },
   {
-    label: "Gemini 3.1 Flash Lite",
-    value: "gemini:gemini-3.1-flash-lite",
-    note: "Google · fast",
+    label: "Gemini 2.5 Flash",
+    value: "gemini:gemini-2.5-flash",
+    note: "Google",
     vision: true,
   },
   {
     label: "Gemini 3.5 Flash Lite",
     value: "gemini:gemini-3.5-flash-lite",
-    note: "Google · fast",
+    note: "Google",
     vision: true,
   },
   {
     label: "Gemini 2.5 Flash Lite",
     value: "gemini:gemini-2.5-flash-lite",
-    note: "Google · fast",
+    note: "Google",
     vision: true,
   },
   {
