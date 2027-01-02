@@ -69,8 +69,8 @@ export const MODELS: ModelOption[] = [
     note: "Groq",
   },
   {
-    label: "Qwen3 Coder",
-    value: "openrouter:qwen/qwen3-coder:free",
+    label: "Nemotron 3.5 Lightning",
+    value: "openrouter:nvidia/nemotron-3.5-lightning:free",
     note: "OpenRouter",
   },
 ];
