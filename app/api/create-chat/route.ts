@@ -91,7 +91,7 @@ export async function POST(request: NextRequest) {
 
           fullScreenshotDescription = rootSpan
             ? await rootSpan.traced((span) => describeScreenshot(span), {
-                name: "llamacoder.describe-screenshot",
+                name: "sketch2app.describe-screenshot",
                 type: "llm",
                 event: {
                   input: {
@@ -181,7 +181,7 @@ export async function POST(request: NextRequest) {
 
     traceStarted = true;
     const response = await logger.traced((span) => createChat(span), {
-      name: "llamacoder.create-chat",
+      name: "sketch2app.create-chat",
       type: "task",
       event: {
         input: {
@@ -203,7 +203,7 @@ export async function POST(request: NextRequest) {
     if (!traceStarted) {
       await logBraintrustFailure(
         {
-          name: "llamacoder.create-chat",
+          name: "sketch2app.create-chat",
           type: "task",
           event: {
             metadata: {

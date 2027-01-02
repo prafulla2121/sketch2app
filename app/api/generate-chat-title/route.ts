@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
     if (!parsed.success) {
       await logBraintrustFailure(
         {
-          name: "llamacoder.generate-chat-title",
+          name: "sketch2app.generate-chat-title",
           type: "llm",
           event: {
             metadata: {
@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
     } catch (error) {
       await logBraintrustFailure(
         {
-          name: "llamacoder.generate-chat-title",
+          name: "sketch2app.generate-chat-title",
           type: "llm",
           event: {
             input: { chatId },
@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
     if (!chat) {
       await logBraintrustFailure(
         {
-          name: "llamacoder.generate-chat-title",
+          name: "sketch2app.generate-chat-title",
           type: "llm",
           event: {
             input: { chatId },
@@ -171,7 +171,7 @@ export async function POST(request: NextRequest) {
 
     const response = await logger.traced((span) => generateTitle(span), {
       parent: chat.braintrustParent ?? undefined,
-      name: "llamacoder.generate-chat-title",
+      name: "sketch2app.generate-chat-title",
       type: "llm",
       event: {
         input: {

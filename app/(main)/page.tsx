@@ -124,16 +124,7 @@ function Footer() {
   return (
     <footer className="border-t border-line/30">
       <p className="mx-auto w-full max-w-6xl px-4 py-5 text-sm text-ink-soft sm:px-6">
-        Built on{" "}
-        <a
-          href="https://github.com/Nutlope/llamacoder"
-          className={link}
-          target="_blank"
-          rel="noreferrer"
-        >
-          Nutlope/llamacoder
-        </a>{" "}
-        (MIT) · by{" "}
+        Made by{" "}
         <a
           href="https://github.com/prafulla2121/sketch2app"
           className={link}

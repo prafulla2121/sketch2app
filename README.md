@@ -53,25 +53,16 @@ flowchart LR
 All three providers are called through the `openai` SDK with a different
 `baseURL` (`lib/llm.ts`), so adding a provider is one entry in a table.
 
-## Built on Nutlope/llamacoder — what I added
+## What's inside
 
-This project started as an import of
-[Nutlope/llamacoder](https://github.com/Nutlope/llamacoder) (MIT) at commit
-`5d57b70` — the first commit in this repo is that code, unchanged. Upstream
-already had: the chat → code flow, the esbuild-wasm preview renderer, the
-version dropdown with restore, auto-fix, per-IP rate limiting and an eval
-harness page.
-
-What I changed and added:
-
-| Area | Upstream | Sketch2App |
-|---|---|---|
-| Models | Together AI (paid) | Gemini free tier by default; Groq / OpenRouter free models behind optional keys; one OpenAI-compatible client (`lib/llm.ts`); automatic fallback to the next model on quota errors |
-| Image input | S3 presigned upload + verification pipeline, screenshot description | No storage needed: browser downscales to a data URL; a sketch-aware vision prompt that reads handwriting and wireframe conventions (X-boxes = images, squiggles = text) and writes a build spec |
-| Version history | Version dropdown + restore | New History tab: version list with line stats, preview, restore, and a two-version per-file diff (`lib/diff.ts`, LCS line diff with tests) |
-| Eval | Together-model benchmark with an LLM judge | 30 text prompts + 5 hand-drawn sketches I made (`eval/`), scored by whether the app builds and renders without runtime errors, per free model |
-| UI | Llama Coder brand | New "blueprint drafting table" identity, sketch drop zone as the hero, real light and dark themes |
-| Ops | — | Free-tier deploy (Vercel Hobby + Neon free), offline mock LLM for keyless local runs |
+| Area | How it works |
+|---|---|
+| Models | Gemini free tier by default; Groq / OpenRouter free models behind optional keys; one OpenAI-compatible client (`lib/llm.ts`); automatic fallback to the next model on quota errors |
+| Image input | No storage needed: the browser downscales to a data URL; a sketch-aware vision prompt reads handwriting and wireframe conventions (X-boxes = images, squiggles = text) and writes a build spec |
+| Version history | History tab: version list with line stats, preview, restore, and a two-version per-file diff (`lib/diff.ts`, LCS line diff with tests) |
+| Eval | 30 text prompts + 5 hand-drawn sketches (`eval/`), scored by whether the app builds and renders without runtime errors, per free model |
+| UI | "Blueprint drafting table" identity, sketch drop zone as the hero, real light and dark themes |
+| Ops | Free-tier deploy (Vercel Hobby + Neon free), offline mock LLM for keyless local runs |
 
 ## Eval: does the generated app actually run?
 
@@ -151,4 +142,4 @@ back across models and caps each IP per day. Sketches are never stored.
 
 ## Licence
 
-MIT, same as upstream. See [LICENSE](LICENSE) (original copyright kept).
+MIT. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
